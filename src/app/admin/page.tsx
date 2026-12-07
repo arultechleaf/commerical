@@ -4,6 +4,8 @@ import { categories } from "@/data/categories";
 import { isAdmin } from "@/lib/adminAuth";
 import { getProducts } from "@/lib/productStore";
 import ImageField from "@/components/forms/ImageField";
+import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
+import AdminToast from "@/components/admin/AdminToast";
 import { getSlides, SLIDE_COUNT } from "@/lib/marqueeStore";
 import { clearSlideAction, deleteProductAction, logout, saveProductAction, saveSlideAction } from "./actions";
 
@@ -17,6 +19,8 @@ export default async function AdminPage({
   if (!(await isAdmin())) redirect("/admin/login");
   const { edit, category = "all", q, error, saved, deleted } = await searchParams;
   const query = typeof q === "string" ? q.trim() : "";
+  // New on every request, so each save/delete shows a fresh popup even if the message is the same as last time.
+  const renderId = crypto.randomUUID();
   const [products, slides] = await Promise.all([getProducts(), getSlides()]);
   const editing = edit ? products.find((product) => product.id === edit) : undefined;
   const normalizedQuery = query.toLowerCase();
@@ -44,9 +48,21 @@ export default async function AdminPage({
           <form action={logout}><button className="button button-outline" type="submit">Log out</button></form>
         </div>
       </div>
-      {error && <p className="admin-error">{error}</p>}
-      {saved && <p className="admin-ok">Product saved.</p>}
-      {deleted && <p className="admin-ok">Product deleted.</p>}
+      {error && <AdminToast key={`e${renderId}`} tone="error" message={error} />}
+      {saved && (
+        <AdminToast
+          key={`s${renderId}`}
+          message={
+            saved === "added" ? "Product added successfully."
+              : saved === "updated" ? "Product updated successfully."
+              : saved === "removed" ? "Image removed successfully."
+              : saved === "slide-added" ? "Image added successfully."
+              : saved === "slide-updated" ? "Image updated successfully."
+              : "Saved successfully."
+          }
+        />
+      )}
+      {deleted && <AdminToast key={`d${renderId}`} message="Product deleted successfully." />}
 
       <form action={saveProductAction} className="admin-form admin-card" key={editing?.id ?? "new"}>
         <h2>{editing ? `Edit: ${editing.name}` : "Add a new product"}</h2>
@@ -108,7 +124,7 @@ export default async function AdminPage({
               {slide.image && (
                 <form action={clearSlideAction}>
                   <input type="hidden" name="slot" value={slot} />
-                  <button className="button button-outline admin-delete" type="submit">Remove</button>
+                  <ConfirmSubmit className="button button-outline admin-delete" label="Remove" message={`Remove image ${slot + 1}?`} />
                 </form>
               )}
             </div>
@@ -157,7 +173,7 @@ export default async function AdminPage({
                 <input type="hidden" name="id" value={product.id} />
                 <input type="hidden" name="returnCategory" value={category} />
                 <input type="hidden" name="returnQuery" value={query} />
-                <button className="button button-outline admin-delete" type="submit">Delete</button>
+                <ConfirmSubmit className="button button-outline admin-delete" label="Delete" message={`Are you sure you want to delete "${product.name}"?`} />
               </form>
             </div>
           );

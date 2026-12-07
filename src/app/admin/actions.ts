@@ -7,6 +7,7 @@ import { endAdminSession, isAdmin, credentialsMatch, startAdminSession } from "@
 import { deleteProduct, getProduct, removeUpload, saveProduct, saveUpload } from "@/lib/productStore";
 import { getSlides, saveSlides, SLIDE_COUNT } from "@/lib/marqueeStore";
 import type { CategorySlug } from "@/types/product";
+import { deleteRequest, REQUEST_STATUSES, updateRequestStatus, type RequestStatus } from "@/lib/requestStore";
 
 function getAdminReturnParams(formData: FormData) {
   const params = new URLSearchParams();
@@ -89,7 +90,7 @@ export async function saveProductAction(formData: FormData) {
   }
   if (existing && existing.image !== image) await removeUpload(existing.image);
   revalidatePath("/", "layout");
-  returnParams.set("saved", "1");
+  returnParams.set("saved", id ? "updated" : "added");
   redirect(`/admin?${returnParams}`);
 }
 
@@ -137,7 +138,7 @@ export async function saveSlideAction(formData: FormData) {
   if (failure) back("error", failure);
   if (previous && previous !== image) await removeUpload(previous);
   revalidatePath("/", "layout");
-  back("saved", "1");
+  back("saved", previous ? "slide-updated" : "slide-added");
 }
 
 export async function clearSlideAction(formData: FormData) {
@@ -156,7 +157,35 @@ export async function clearSlideAction(formData: FormData) {
     }
   }
   revalidatePath("/", "layout");
-  redirect(`/admin?${new URLSearchParams(failure ? { error: failure } : { saved: "1" })}#strip`);
+  redirect(`/admin?${new URLSearchParams(failure ? { error: failure } : { saved: "removed" })}#strip`);
+}
+
+function requestsBack(params: Record<string, string>, formData: FormData) {
+  const filter = String(formData.get("returnFilter") ?? "");
+  if (["order", "enquiry"].includes(filter)) params.filter = filter;
+  redirect(`/admin/requests?${new URLSearchParams(params)}`);
+}
+
+export async function updateRequestStatusAction(formData: FormData) {
+  if (!(await isAdmin())) redirect("/admin/login");
+  const id = String(formData.get("id") ?? "");
+  const status = String(formData.get("status") ?? "") as RequestStatus;
+  let failure: string | undefined;
+  if (!REQUEST_STATUSES.includes(status)) failure = "Unknown status.";
+  else {
+    try { await updateRequestStatus(id, status); }
+    catch (error) { failure = error instanceof Error ? error.message : "Could not update the status."; }
+  }
+  requestsBack(failure ? { error: failure } : { saved: id }, formData);
+}
+
+export async function deleteRequestAction(formData: FormData) {
+  if (!(await isAdmin())) redirect("/admin/login");
+  const id = String(formData.get("id") ?? "");
+  let failure: string | undefined;
+  try { await deleteRequest(id); }
+  catch (error) { failure = error instanceof Error ? error.message : "Could not delete."; }
+  requestsBack(failure ? { error: failure } : { deleted: id }, formData);
 }
 
 export async function deleteProductAction(formData: FormData) {
