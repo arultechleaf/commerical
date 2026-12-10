@@ -57,21 +57,23 @@ export async function saveProduct(input: Omit<Product, "id"> & { id?: string; cu
   const { customId, ...rest } = input;
   input = rest;
   const products = await readAll();
+  const now = Date.now();
   if (input.id) {
     const index = products.findIndex((product) => product.id === input.id);
     if (index === -1) throw new Error("Product not found");
     const previous = products[index];
-    const createdAt = previous.createdAt ?? (input.newArrival ? Date.now() : undefined);
-    products[index] = { ...input, id: input.id, createdAt };
+    // Ticking "Just arrived" on an older product makes it count as new from today.
+    const createdAt = input.newArrival && !previous.newArrival ? now : previous.createdAt ?? (input.newArrival ? now : undefined);
+    products[index] = { ...input, id: input.id, createdAt, updatedAt: now };
   } else if (customId) {
     if (products.some((product) => product.id === customId)) throw new Error(`Product code ${customId.toUpperCase()} is already used.`);
-    products.unshift({ ...input, id: customId, createdAt: Date.now() });
+    products.unshift({ ...input, id: customId, createdAt: now, updatedAt: now });
   } else {
     const numbers = products
       .filter((product) => product.category === input.category)
       .map((product) => Number(product.id.split("-").pop()) || 0);
     const next = Math.max(0, ...numbers) + 1;
-    products.unshift({ ...input, id: `${input.category}-${String(next).padStart(3, "0")}`, createdAt: Date.now() });
+    products.unshift({ ...input, id: `${input.category}-${String(next).padStart(3, "0")}`, createdAt: now, updatedAt: now });
   }
   await writeAll(products);
 }

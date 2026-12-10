@@ -32,7 +32,7 @@ export default function Footer() {
           <Link href="/cart">Your shopping bag</Link>
           <Link href="/wishlist">Your wishlist</Link>
         </div>
-        <div className="footer-links">
+        <div className="footer-links footer-policies">
           <h3>Policies</h3>
           {policies.map((policy) => <Link key={policy.slug} href={`/policies/${policy.slug}`}>{policy.title}</Link>)}
         </div>

@@ -6,6 +6,9 @@ import { getProducts } from "@/lib/productStore";
 import ImageField from "@/components/forms/ImageField";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
 import AdminToast from "@/components/admin/AdminToast";
+import { homeProductIds, lastChanged, recentlyUpdated } from "@/lib/homeProducts";
+import { statusLabels } from "@/data/orderStatus";
+import { getRequests } from "@/lib/requestStore";
 import { getSlides, SLIDE_COUNT } from "@/lib/marqueeStore";
 import { clearSlideAction, deleteProductAction, logout, saveProductAction, saveSlideAction } from "./actions";
 
@@ -21,7 +24,15 @@ export default async function AdminPage({
   const query = typeof q === "string" ? q.trim() : "";
   // New on every request, so each save/delete shows a fresh popup even if the message is the same as last time.
   const renderId = crypto.randomUUID();
-  const [products, slides] = await Promise.all([getProducts(), getSlides()]);
+  const [products, slides, requests] = await Promise.all([getProducts(), getSlides(), getRequests()]);
+  const onHome = homeProductIds(products, slides);
+  const recent = recentlyUpdated(products, 12);
+  const newRequests = requests.filter((request) => (request.status ?? "new") === "new");
+  const recentOrders = requests
+    .filter((request) => request.kind === "order")
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .slice(0, 5);
+  const newOrders = newRequests.filter((request) => request.kind === "order").length;
   const editing = edit ? products.find((product) => product.id === edit) : undefined;
   const normalizedQuery = query.toLowerCase();
   const visible = products.filter((product) => {
@@ -64,7 +75,66 @@ export default async function AdminPage({
       )}
       {deleted && <AdminToast key={`d${renderId}`} message="Product deleted successfully." />}
 
-      <form action={saveProductAction} className="admin-form admin-card" key={editing?.id ?? "new"}>
+      <div className="admin-stats">
+        <a href="/admin"><b>{products.length}</b><span>Total products</span></a>
+        {categories.map((item) => (
+          <a key={item.slug} href={`/admin?category=${item.slug}#products`}>
+            <b>{products.filter((product) => product.category === item.slug).length}</b><span>{item.name}</span>
+          </a>
+        ))}
+        <a className="is-alert" href="/admin/requests?filter=order"><b>{newOrders}</b><span>New orders</span></a>
+        <a className="is-alert" href="/admin/requests?filter=enquiry"><b>{newRequests.length - newOrders}</b><span>New enquiries</span></a>
+      </div>
+
+      <div className="admin-card">
+        <div className="admin-card-head">
+          <h2>Recent orders</h2>
+          <a className="inline-link" href="/admin/requests?filter=order">See all orders</a>
+        </div>
+        <div className="admin-list">
+          {recentOrders.length ? recentOrders.map((order) => {
+            const status = order.status ?? "new";
+            const pieces = order.items?.reduce((sum, item) => sum + item.quantity, 0) ?? 0;
+            return (
+              <a className="admin-order" key={order.id} href={`/admin/requests?filter=order#${order.id}`}>
+                <span>
+                  <b>{order.name}</b>
+                  <small>
+                    {order.id} · {pieces} {pieces === 1 ? "item" : "items"} ·{" "}
+                    {new Date(order.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}
+                  </small>
+                </span>
+                <span>
+                  <b>₹{(order.total ?? 0).toLocaleString("en-IN")}</b>
+                  <em className={`order-status is-${status}`}>{statusLabels[status]}</em>
+                </span>
+              </a>
+            );
+          }) : <p className="admin-empty">No orders yet. New orders will show here.</p>}
+        </div>
+      </div>
+
+      <div className="admin-card">
+        <h2>Recent updates</h2>
+        <p className="section-subtitle">The last 12 products added or edited. These also show on the home page.</p>
+        <div className="admin-list">
+          {recent.length ? recent.map((product) => (
+            <div className="admin-item" key={product.id}>
+              <div className="admin-thumb small" style={{ backgroundImage: `url("${product.image}")` }} />
+              <div className="admin-item-copy">
+                <b>{product.name}</b>
+                <small>
+                  {categories.find((item) => item.slug === product.category)?.name} · ₹{product.price.toLocaleString("en-IN")} ·{" "}
+                  {new Date(lastChanged(product)).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}
+                </small>
+              </div>
+              <a className="button button-outline" href={`/admin?edit=${encodeURIComponent(product.id)}#product-form`}>Edit</a>
+            </div>
+          )) : <p className="admin-empty">No updates yet. Products you add or edit will show here.</p>}
+        </div>
+      </div>
+
+      <form id="product-form" action={saveProductAction} className="admin-form admin-card" key={editing?.id ?? "new"}>
         <h2>{editing ? `Edit: ${editing.name}` : "Add a new product"}</h2>
         <input type="hidden" name="returnCategory" value={category} />
         <input type="hidden" name="returnQuery" value={query} />
@@ -132,7 +202,7 @@ export default async function AdminPage({
         </div>
       </div>
 
-      <form className="admin-search" action="/admin">
+      <form className="admin-search" id="products" action="/admin">
         <input type="hidden" name="category" value={category} />
         <label htmlFor="admin-product-search">Search products</label>
         <div>
@@ -167,8 +237,8 @@ export default async function AdminPage({
           return (
             <div className="admin-item" key={product.id}>
               <div className="admin-thumb small" style={{ backgroundImage: `url("${product.image}")` }} />
-              <div className="admin-item-copy"><b>{product.name}</b><small>{product.id} · ₹{product.price.toLocaleString("en-IN")}</small></div>
-              <a className="button button-outline" href={`/admin?${editParams}`}>Edit</a>
+              <div className="admin-item-copy"><b>{product.name}{onHome.has(product.id) && <span className="admin-home-badge">On home page</span>}</b><small>{product.id} · ₹{product.price.toLocaleString("en-IN")}</small></div>
+              <a className="button button-outline" href={`/admin?${editParams}#product-form`}>Edit</a>
               <form action={deleteProductAction}>
                 <input type="hidden" name="id" value={product.id} />
                 <input type="hidden" name="returnCategory" value={category} />

@@ -4,8 +4,9 @@ import { ArrowRight, Heart, Sparkles } from "lucide-react";
 import { categories } from "@/data/categories";
 import { connection } from "next/server";
 import { getProducts } from "@/lib/productStore";
-import { isNewArrival } from "@/lib/isNew";
+import { pickHomeProducts } from "@/lib/homeProducts";
 import ProductCard from "@/components/products/ProductCard";
+import ProductSwipe from "@/components/home/ProductSwipe";
 import ImageMarquee from "@/components/home/ImageMarquee";
 import NewArrivalSpotlight from "@/components/home/NewArrivalSpotlight";
 import { getSlides } from "@/lib/marqueeStore";
@@ -13,13 +14,7 @@ import { getSlides } from "@/lib/marqueeStore";
 export default async function Home() {
   await connection();
   const products = await getProducts();
-  const featured = products.filter((product) => product.featured).slice(0, 8);
-  const newArrivals = products
-    .filter((product) => isNewArrival(product))
-    .sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0))
-    .slice(0, 3);
-  // Newest "just arrived" product for the big spotlight card (falls back to the newest product overall).
-  const spotlight = newArrivals[0] ?? [...products].sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0))[0];
+  const { featured, recent, spotlight } = pickHomeProducts(products);
   // Enough copies of the categories to be wider than any screen.
   const categoryLoop = Array.from({ length: Math.ceil(8 / categories.length) }, () => categories).flat();
   const chosen = (await getSlides()).filter((slide) => slide.image);
@@ -89,15 +84,27 @@ export default async function Home() {
         </div>
       </div>
 
-      <section className="section featured-section">
-        <div className="shell">
-          <div className="section-heading">
-            <div><span className="eyebrow">The ones you’ll love</span><h2>Little favourites</h2><p className="section-subtitle">A few hand-picked pieces to make your day a bit brighter.</p></div>
-            <Link href="/shop" className="inline-link">Shop all 300 finds <ArrowRight size={15} /></Link>
+      {featured.length > 0 && (
+        <section className="section featured-section">
+          <div className="shell">
+            <div className="section-heading">
+              <div><span className="eyebrow">The ones you’ll love</span><h2>Little favourites</h2><p className="section-subtitle">A few hand-picked pieces to make your day a bit brighter.</p></div>
+              <Link href="/shop" className="inline-link">Shop all 300 finds <ArrowRight size={15} /></Link>
+            </div>
+            <ProductSwipe label="favourites">{featured.map((product) => <ProductCard key={product.id} product={product} />)}</ProductSwipe>
           </div>
-          <div className="product-grid">{featured.map((product) => <ProductCard key={product.id} product={product} />)}</div>
-        </div>
-      </section>
+        </section>
+      )}
+
+      {recent.length > 0 && (
+        <section className="section shell">
+          <div className="section-heading">
+            <div><span className="eyebrow">Fresh from our corner</span><h2>Recently updated</h2><p className="section-subtitle">The latest pieces we have added or refreshed.</p></div>
+            <Link href="/shop" className="inline-link">See everything <ArrowRight size={15} /></Link>
+          </div>
+          <ProductSwipe label="recently updated products">{recent.map((product) => <ProductCard key={product.id} product={product} />)}</ProductSwipe>
+        </section>
+      )}
 
       <section className="section new-section">
         <div className="shell">

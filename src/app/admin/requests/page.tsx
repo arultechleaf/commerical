@@ -58,7 +58,7 @@ export default async function RequestsPage({
         {requests.length ? requests.map((r) => {
           const status = r.status ?? "new";
           return (
-            <article className={`admin-card request-card is-${status}`} key={r.id}>
+            <article className={`admin-card request-card is-${status}`} key={r.id} id={r.id}>
               <div className="request-head">
                 <div>
                   <strong className="request-id">{r.id}</strong>

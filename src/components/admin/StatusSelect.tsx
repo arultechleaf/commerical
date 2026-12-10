@@ -1,12 +1,6 @@
 "use client";
 
-const labels: Record<string, string> = {
-  new: "New",
-  confirmed: "Confirmed",
-  shipped: "Shipped",
-  done: "Completed",
-  cancelled: "Cancelled",
-};
+import { statusLabels } from "@/data/orderStatus";
 
 // Saves as soon as a new status is picked (submits the surrounding form).
 export default function StatusSelect({ value, statuses }: { value: string; statuses: readonly string[] }) {
@@ -18,7 +12,7 @@ export default function StatusSelect({ value, statuses }: { value: string; statu
       className={`request-status-select is-${value}`}
       onChange={(event) => event.currentTarget.form?.requestSubmit()}
     >
-      {statuses.map((status) => <option key={status} value={status}>{labels[status] ?? status}</option>)}
+      {statuses.map((status) => <option key={status} value={status}>{statusLabels[status] ?? status}</option>)}
     </select>
   );
 }

@@ -17,4 +17,5 @@ export type Product = {
   featured?: boolean;
   newArrival?: boolean;
   createdAt?: number;
+  updatedAt?: number;
 };

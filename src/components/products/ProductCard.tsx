@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Heart, ShoppingCart } from "lucide-react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import type { Product } from "@/types/product";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import ProductImage from "./ProductImage";
@@ -12,18 +13,44 @@ import { toggleWishlist } from "@/redux/slices/wishlistSlice";
 export default function ProductCard({ product }: { product: Product }) {
   const dispatch = useAppDispatch();
   const saved = useAppSelector((state) => state.wishlist.includes(product.id));
+  // Touch screens have no hover: a first tap or a finger sliding over the photo shows
+  // the cart and heart buttons, the next tap opens the product. A tap outside the card hides them again.
+  const card = useRef<HTMLElement>(null);
+  const [actionsOpen, setActionsOpen] = useState(false);
+  // Whether the buttons were already showing when this touch began (a slide can open them mid-touch).
+  const openAtTouchStart = useRef(false);
+
+  useEffect(() => {
+    if (!actionsOpen) return;
+    const closeOutside = (event: PointerEvent) => {
+      if (!card.current?.contains(event.target as Node)) setActionsOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
+  }, [actionsOpen]);
+
+  function handlePhotoClick(event: MouseEvent) {
+    // detail is 0 for keyboard and screen reader clicks: those open the product directly.
+    if (openAtTouchStart.current || event.detail === 0 || !window.matchMedia("(hover: none)").matches) return;
+    event.preventDefault();
+    setActionsOpen(true);
+  }
+
   const discount = product.compareAtPrice
     ? Math.round((1 - product.price / product.compareAtPrice) * 100)
     : 0;
 
   return (
-    <article className="product-card">
+    <article className={`product-card${actionsOpen ? " is-open" : ""}`} ref={card}>
       <div className="product-photo">
         <ProductImage src={product.image} alt={product.name} sizes="(max-width: 680px) 50vw, (max-width: 1100px) 33vw, 280px" />
         <Link
           href={`/products/${product.id}`}
           className="product-image-link"
           aria-label={`View ${product.name}`}
+          onTouchStart={() => { openAtTouchStart.current = actionsOpen; }}
+          onTouchMove={() => setActionsOpen(true)}
+          onClick={handlePhotoClick}
         />
         {discount > 0 ? (
           <span className="sale-badge">-{discount}%</span>
