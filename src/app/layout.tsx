@@ -13,6 +13,8 @@ export const metadata: Metadata = {
     template: "%s | Mithu Cute Corner",
   },
   description: "Shop pretty chains, jewellery, earrings and hair accessories at Mithu Cute Corner. Cute little gifts for everyday moments.",
+  metadataBase: new URL("https://mithu-cute-corner.vercel.app"),
+  openGraph: { siteName: "Mithu Cute Corner", type: "website" },
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
