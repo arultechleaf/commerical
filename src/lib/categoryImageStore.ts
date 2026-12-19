@@ -6,8 +6,11 @@ import { blobEnabled, readJson, writeJson } from "@/lib/blobStore";
 import { readOnlyMessage, storageDir } from "@/lib/productStore";
 import type { Category } from "@/types/category";
 
-// Category card photos changed from the admin page: { slug: imageUrl }. Missing slugs keep the default photo.
+// Home page photos changed from the admin page: { slug: imageUrl }. Missing slugs keep the default photo.
+// Category slugs are the category cards; HERO_KEY is the big round photo in the main banner.
 export type CategoryImages = Record<string, string>;
+export const HERO_KEY = "hero";
+export const DEFAULT_HERO_IMAGE = "/images/photo-1611652022419-a9419f74343d.jpg";
 
 const file = path.join(storageDir, "category-images.json");
 const key = "data/category-images.json";

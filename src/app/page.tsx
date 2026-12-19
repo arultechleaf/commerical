@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Heart, Sparkles } from "lucide-react";
 import { connection } from "next/server";
-import { getCategories } from "@/lib/categoryImageStore";
+import { DEFAULT_HERO_IMAGE, getCategories, getCategoryImages, HERO_KEY } from "@/lib/categoryImageStore";
 import { isAdmin } from "@/lib/adminAuth";
 import CategoryPhotoEdit from "@/components/home/CategoryPhotoEdit";
 import { getProducts } from "@/lib/productStore";
@@ -15,7 +15,8 @@ import { getSlides } from "@/lib/marqueeStore";
 
 export default async function Home() {
   await connection();
-  const [products, categories, admin] = await Promise.all([getProducts(), getCategories(), isAdmin()]);
+  const [products, categories, admin, siteImages] = await Promise.all([getProducts(), getCategories(), isAdmin(), getCategoryImages()]);
+  const heroImage = siteImages[HERO_KEY];
   const { featured, recent, spotlight } = pickHomeProducts(products);
   // Enough copies of the categories to be wider than any screen.
   const categoryLoop = Array.from({ length: Math.ceil(8 / categories.length) }, () => categories).flat();
@@ -54,7 +55,8 @@ export default async function Home() {
             <div className="hero-note"><span className="hero-note-icon"><Heart size={14} fill="currentColor" /></span> Picked with love, just for you</div>
           </div>
           <div className="hero-art">
-            <div className="hero-photo" role="img" aria-label="A collection of pretty gold and pearl jewellery" />
+            <div className="hero-photo" role="img" aria-label="A collection of pretty gold and pearl jewellery" style={heroImage ? { backgroundImage: `url("${heroImage}")` } : undefined} />
+            {admin && <CategoryPhotoEdit slug={HERO_KEY} name="Main banner" image={heroImage || DEFAULT_HERO_IMAGE} className="hero-edit-button" />}
             <div className="hero-logo-card"><Image src="/logo/logo.jpg" alt="Mithu Cute Corner logo" width={104} height={104} /></div>
             <div className="hero-sticker">Cute<br /><span>looks good<br />on you!</span> ✦</div>
           </div>

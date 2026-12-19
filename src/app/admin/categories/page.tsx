@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { isAdmin } from "@/lib/adminAuth";
-import { getCategories, getCategoryImages } from "@/lib/categoryImageStore";
+import { DEFAULT_HERO_IMAGE, getCategories, getCategoryImages, HERO_KEY } from "@/lib/categoryImageStore";
 import { getProducts } from "@/lib/productStore";
 import AdminToast from "@/components/admin/AdminToast";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
@@ -23,7 +23,7 @@ export default async function CategoriesAdminPage({
   return (
     <section className="section shell admin-page">
       <div className="admin-head">
-        <h1>Categories</h1>
+        <h1>Home page photos</h1>
         <div className="admin-row">
           <a className="button button-outline" href="/admin">Products</a>
           <a className="button button-outline" href="/admin/requests">Orders &amp; enquiries</a>
@@ -40,13 +40,13 @@ export default async function CategoriesAdminPage({
 
       <p className="section-subtitle">These photos show on the home page category cards and at the top of each category page.</p>
       <div className="admin-category-list">
-        {categories.map((item) => (
+        {[{ slug: HERO_KEY, name: "Main banner photo", description: "The big round photo at the top of the home page.", image: custom[HERO_KEY] || DEFAULT_HERO_IMAGE, hero: true }, ...categories].map((item) => (
           <div className="admin-card admin-category-item" key={item.slug}>
             <div className="admin-category-photo" style={{ backgroundImage: `url("${item.image}")` }} role="img" aria-label={item.name} />
             <div className="admin-category-body">
               <h2>{item.name}</h2>
               <p>{item.description}</p>
-              <small>{products.filter((product) => product.category === item.slug).length} products · {custom[item.slug] ? "Custom photo" : "Default photo"}</small>
+              <small>{"hero" in item ? "Home page banner" : `${products.filter((product) => product.category === item.slug).length} products`} · {custom[item.slug] ? "Custom photo" : "Default photo"}</small>
               <form action={saveCategoryImageAction} className="admin-form">
                 <input type="hidden" name="slug" value={item.slug} />
                 <ImageField label="Upload new photo" />

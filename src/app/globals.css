@@ -938,6 +938,7 @@ img, svg, video { max-width: 100%; }
 .category-slot { position: relative; flex: none; }
 .category-edit-button { position: absolute; top: 12px; right: 30px; z-index: 2; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 999px; background: #fff; color: var(--rose-dark); box-shadow: 0 4px 14px rgba(0,0,0,.25); cursor: pointer; }
 .category-edit-button:hover { transform: scale(1.08); }
+.category-edit-button.hero-edit-button { top: 24px; right: 48px; z-index: 3; }
 @media (max-width: 680px) { .category-edit-button { right: 22px; } }
 .category-edit-overlay { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px; background: rgba(0,0,0,.5); }
 .category-edit-dialog { display: grid; gap: 12px; width: min(420px, 100%); max-height: 90vh; overflow: auto; padding: 18px; border-radius: 16px; background: #fff; }

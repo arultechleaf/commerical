@@ -14,7 +14,7 @@ function SaveButton() {
 
 // Admin-only pencil on a home page category card. The popup is put on <body>,
 // because the moving card strip would otherwise carry it along.
-export default function CategoryPhotoEdit({ slug, name, image }: { slug: string; name: string; image: string }) {
+export default function CategoryPhotoEdit({ slug, name, image, className = "" }: { slug: string; name: string; image: string; className?: string }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -26,7 +26,7 @@ export default function CategoryPhotoEdit({ slug, name, image }: { slug: string;
 
   return (
     <>
-      <button type="button" className="category-edit-button" aria-label={`Change ${name} photo`} onClick={() => setOpen(true)}>
+      <button type="button" className={`category-edit-button ${className}`} aria-label={`Change ${name} photo`} onClick={() => setOpen(true)}>
         <Pencil size={16} />
       </button>
       {open && createPortal(

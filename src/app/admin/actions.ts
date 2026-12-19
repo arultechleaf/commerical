@@ -6,7 +6,7 @@ import { categories } from "@/data/categories";
 import { endAdminSession, isAdmin, credentialsMatch, startAdminSession } from "@/lib/adminAuth";
 import { deleteProduct, getProduct, removeUpload, saveProduct, saveUpload } from "@/lib/productStore";
 import { getSlides, saveSlides, SLIDE_COUNT } from "@/lib/marqueeStore";
-import { getCategoryImages, saveCategoryImages } from "@/lib/categoryImageStore";
+import { getCategoryImages, HERO_KEY, saveCategoryImages } from "@/lib/categoryImageStore";
 import type { CategorySlug } from "@/types/product";
 import { deleteRequest, REQUEST_STATUSES, updateRequestStatus, type RequestStatus } from "@/lib/requestStore";
 
@@ -166,7 +166,7 @@ export async function saveCategoryImageAction(formData: FormData) {
   const slug = String(formData.get("slug") ?? "");
   const reset = formData.get("reset") === "1";
   const back = (key: string, value: string) => redirect(`/admin/categories?${new URLSearchParams({ [key]: value })}`);
-  if (!categories.some((item) => item.slug === slug)) back("error", "Unknown category.");
+  if (slug !== HERO_KEY && !categories.some((item) => item.slug === slug)) back("error", "Unknown category.");
 
   const images = await getCategoryImages();
   const previous = images[slug] ?? "";
