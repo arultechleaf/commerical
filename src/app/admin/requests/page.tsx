@@ -34,6 +34,7 @@ export default async function RequestsPage({
         <h1>Orders &amp; enquiries</h1>
         <div className="admin-row">
           <a className="button button-outline" href="/admin">Products</a>
+          <a className="button button-outline" href="/admin/categories">Categories</a>
           <form action={logout}><button className="button button-outline" type="submit">Log out</button></form>
         </div>
       </div>

@@ -1,8 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Heart, Sparkles } from "lucide-react";
-import { categories } from "@/data/categories";
 import { connection } from "next/server";
+import { getCategories } from "@/lib/categoryImageStore";
+import { isAdmin } from "@/lib/adminAuth";
+import CategoryPhotoEdit from "@/components/home/CategoryPhotoEdit";
 import { getProducts } from "@/lib/productStore";
 import { pickHomeProducts } from "@/lib/homeProducts";
 import ProductCard from "@/components/products/ProductCard";
@@ -13,7 +15,7 @@ import { getSlides } from "@/lib/marqueeStore";
 
 export default async function Home() {
   await connection();
-  const products = await getProducts();
+  const [products, categories, admin] = await Promise.all([getProducts(), getCategories(), isAdmin()]);
   const { featured, recent, spotlight } = pickHomeProducts(products);
   // Enough copies of the categories to be wider than any screen.
   const categoryLoop = Array.from({ length: Math.ceil(8 / categories.length) }, () => categories).flat();
@@ -63,23 +65,28 @@ export default async function Home() {
       <section className="section shell category-section">
         <div className="section-heading">
           <div><span className="eyebrow">Find your favourite</span><h2>A corner for every kind of cute</h2></div>
-          <Link href="/shop" className="inline-link">See everything <ArrowRight size={15} /></Link>
+          <div className="admin-row">
+            {admin && <Link href="/admin/categories" className="button button-outline">✎ Edit photos</Link>}
+            <Link href="/shop" className="inline-link">See everything <ArrowRight size={15} /></Link>
+          </div>
         </div>
       </section>
       {/* Category cards scroll in an endless loop (list drawn twice, track moves by one copy). */}
       <div className="category-marquee">
         <div className="category-track">
           {[...categoryLoop, ...categoryLoop].map((category, index) => (
-            <Link
-              className="category-card"
-              href={`/categories/${category.slug}`}
-              key={index}
-              aria-hidden={index >= categories.length || undefined}
-              tabIndex={index >= categories.length ? -1 : undefined}
-            >
-              <div className="category-photo" role="img" aria-label={category.name} style={{ backgroundImage: `url("${category.image}")` }} />
-              <div className="category-card-copy"><span>{category.name}</span><small>{category.description}</small><b>Explore <ArrowRight size={14} /></b></div>
-            </Link>
+            <div className="category-slot" key={index}>
+              <Link
+                className="category-card"
+                href={`/categories/${category.slug}`}
+                aria-hidden={index >= categories.length || undefined}
+                tabIndex={index >= categories.length ? -1 : undefined}
+              >
+                <div className="category-photo" role="img" aria-label={category.name} style={{ backgroundImage: `url("${category.image}")` }} />
+                <div className="category-card-copy"><span>{category.name}</span><small>{category.description}</small><b>Explore <ArrowRight size={14} /></b></div>
+              </Link>
+              {admin && <CategoryPhotoEdit slug={category.slug} name={category.name} image={category.image} />}
+            </div>
           ))}
         </div>
       </div>

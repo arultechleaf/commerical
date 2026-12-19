@@ -55,6 +55,7 @@ export default async function AdminPage({
       <div className="admin-head">
         <h1>Manage products</h1>
         <div className="admin-row">
+          <a className="button button-outline" href="/admin/categories">Categories</a>
           <a className="button button-outline" href="/admin/requests">Orders &amp; enquiries</a>
           <form action={logout}><button className="button button-outline" type="submit">Log out</button></form>
         </div>

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { categories } from "@/data/categories";
 import { connection } from "next/server";
 import { getProducts } from "@/lib/productStore";
+import { getCategories } from "@/lib/categoryImageStore";
 import ProductCatalog from "@/components/products/ProductCatalog";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -16,7 +17,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
   const products = await getProducts();
   const { slug } = await params;
   const { min, max, q = "" } = await searchParams;
-  const category = categories.find((item) => item.slug === slug);
+  const category = (await getCategories()).find((item) => item.slug === slug);
   if (!category) notFound();
   return (
     <section className="section shell shop-page">

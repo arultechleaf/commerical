@@ -6,6 +6,7 @@ import { categories } from "@/data/categories";
 import { endAdminSession, isAdmin, credentialsMatch, startAdminSession } from "@/lib/adminAuth";
 import { deleteProduct, getProduct, removeUpload, saveProduct, saveUpload } from "@/lib/productStore";
 import { getSlides, saveSlides, SLIDE_COUNT } from "@/lib/marqueeStore";
+import { getCategoryImages, saveCategoryImages } from "@/lib/categoryImageStore";
 import type { CategorySlug } from "@/types/product";
 import { deleteRequest, REQUEST_STATUSES, updateRequestStatus, type RequestStatus } from "@/lib/requestStore";
 
@@ -158,6 +159,42 @@ export async function clearSlideAction(formData: FormData) {
   }
   revalidatePath("/", "layout");
   redirect(`/admin?${new URLSearchParams(failure ? { error: failure } : { saved: "removed" })}#strip`);
+}
+
+export async function saveCategoryImageAction(formData: FormData) {
+  if (!(await isAdmin())) redirect("/admin/login");
+  const slug = String(formData.get("slug") ?? "");
+  const reset = formData.get("reset") === "1";
+  const back = (key: string, value: string) => redirect(`/admin/categories?${new URLSearchParams({ [key]: value })}`);
+  if (!categories.some((item) => item.slug === slug)) back("error", "Unknown category.");
+
+  const images = await getCategoryImages();
+  const previous = images[slug] ?? "";
+  let image = previous;
+  let uploaded: string | undefined;
+  let failure: string | undefined;
+  const upload = formData.get("imageFile");
+  const imageUrl = String(formData.get("imageUrl") ?? "").trim();
+  if (!reset && imageUrl && !/^https?:\/\//.test(imageUrl)) back("error", "Image link must start with http:// or https://");
+  try {
+    if (reset) image = "";
+    else if (upload instanceof File && upload.size > 0) image = uploaded = await saveUpload(upload);
+    else if (imageUrl) image = imageUrl;
+    else failure = "Please upload an image or paste an image link.";
+    if (!failure) {
+      if (image) images[slug] = image;
+      else delete images[slug];
+      await saveCategoryImages(images);
+    }
+  } catch (error) {
+    if (uploaded) await removeUpload(uploaded);
+    failure = error instanceof Error ? error.message : "Could not save the image.";
+  }
+  if (failure) back("error", failure);
+  if (previous && previous !== image) await removeUpload(previous);
+  revalidatePath("/", "layout");
+  if (formData.get("returnTo") === "/") redirect("/");
+  back("saved", reset ? "category-reset" : "category-updated");
 }
 
 function requestsBack(params: Record<string, string>, formData: FormData) {
