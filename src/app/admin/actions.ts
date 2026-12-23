@@ -201,6 +201,7 @@ export async function saveCategoryImageAction(formData: FormData) {
 function requestsBack(params: Record<string, string>, formData: FormData) {
   const filter = String(formData.get("returnFilter") ?? "");
   if (["order", "enquiry"].includes(filter)) params.filter = filter;
+  if (formData.get("returnTo") === "admin") redirect(`/admin?${new URLSearchParams(params.error ? { error: params.error } : {})}`);
   redirect(`/admin/requests?${new URLSearchParams(params)}`);
 }
 

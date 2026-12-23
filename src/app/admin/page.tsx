@@ -11,7 +11,7 @@ import { homeProductIds, lastChanged, recentlyUpdated } from "@/lib/homeProducts
 import { statusLabels } from "@/data/orderStatus";
 import { getRequests } from "@/lib/requestStore";
 import { getSlides, SLIDE_COUNT } from "@/lib/marqueeStore";
-import { clearSlideAction, deleteProductAction, toggleTrendingAction, logout, saveProductAction, saveSlideAction } from "./actions";
+import { clearSlideAction, deleteProductAction, deleteRequestAction, toggleTrendingAction, logout, saveProductAction, saveSlideAction } from "./actions";
 
 export const metadata: Metadata = { title: "Manage products", robots: { index: false } };
 
@@ -111,7 +111,13 @@ export default async function AdminPage({
                       <td className="admin-table-muted">{new Date(order.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}</td>
                       <td className="admin-table-price"><b>₹{(order.total ?? 0).toLocaleString("en-IN")}</b></td>
                       <td><em className={`order-status is-${status}`}>{statusLabels[status]}</em></td>
-                      <td className="is-right"><RowMenu><a className="row-menu-item" href={`/admin/requests?filter=order#${order.id}`}>View</a></RowMenu></td>
+                      <td className="is-right"><RowMenu><a className="row-menu-item" href={`/admin/requests?filter=order#${order.id}`}>View</a>
+                          <form action={deleteRequestAction}>
+                            <input type="hidden" name="id" value={order.id} />
+                            <input type="hidden" name="returnTo" value="admin" />
+                            <ConfirmSubmit className="row-menu-item is-delete" label="Delete" message={`Are you sure you want to delete ${order.id}?`} />
+                          </form>
+                        </RowMenu></td>
                     </tr>
                   );
                 })}
@@ -142,8 +148,12 @@ export default async function AdminPage({
                         <form action={toggleTrendingAction}>
                           <input type="hidden" name="id" value={product.id} />
                           <input type="hidden" name="trending" value="off" />
-                          <button className="row-menu-item is-delete" type="submit">Remove</button>
+                          <button className="row-menu-item" type="submit">Remove from Trending</button>
                         </form>
+                          <form action={deleteProductAction}>
+                            <input type="hidden" name="id" value={product.id} />
+                            <ConfirmSubmit className="row-menu-item is-delete" label="Delete" message={`Are you sure you want to delete ${`"${product.name}"`}?`} />
+                          </form>
                       </RowMenu>
                     </td>
                   </tr>
@@ -170,7 +180,12 @@ export default async function AdminPage({
                     <td><span className="admin-chip">{categories.find((item) => item.slug === product.category)?.name ?? product.category}</span></td>
                     <td className="admin-table-price"><b>₹{product.price.toLocaleString("en-IN")}</b>{product.compareAtPrice ? <del>₹{product.compareAtPrice.toLocaleString("en-IN")}</del> : null}</td>
                     <td className="admin-table-muted">{new Date(lastChanged(product)).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}</td>
-                    <td className="is-right"><RowMenu><a className="row-menu-item" href={`/admin?edit=${encodeURIComponent(product.id)}#product-form`}>Edit</a></RowMenu></td>
+                    <td className="is-right"><RowMenu><a className="row-menu-item" href={`/admin?edit=${encodeURIComponent(product.id)}#product-form`}>Edit</a>
+                          <form action={deleteProductAction}>
+                            <input type="hidden" name="id" value={product.id} />
+                            <ConfirmSubmit className="row-menu-item is-delete" label="Delete" message={`Are you sure you want to delete ${`"${product.name}"`}?`} />
+                          </form>
+                        </RowMenu></td>
                   </tr>
                 ))}
               </tbody>
