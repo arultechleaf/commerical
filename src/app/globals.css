@@ -1344,3 +1344,5 @@ img, svg, video { max-width: 100%; }
 .admin-action.is-delete { color: #b3261e; }
 .admin-action.is-delete:hover { border-color: #b3261e; background: #b3261e; color: #fff; }
 .admin-table td.admin-empty { padding: 28px; color: #7a6f83; text-align: center; }
+.admin-table-wrap.is-compact { margin-top: 14px; }
+.admin-table-wrap.is-compact .admin-table { min-width: 620px; }

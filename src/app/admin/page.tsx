@@ -119,40 +119,55 @@ export default async function AdminPage({
       <div className="admin-card" id="trending">
         <h2>🔥 Trending products ({trendingProducts.length})</h2>
         <p className="section-subtitle">Only these show in “Trending now” on the home page and the shop’s Trending filter. To add one, click ☆ Trending next to it in the product list below, or tick “Trending now” when adding or editing.</p>
-        <div className="admin-list">
-          {trendingProducts.length ? trendingProducts.map((product) => (
-            <div className="admin-item" key={product.id}>
-              <div className="admin-thumb small" style={{ backgroundImage: `url("${product.image}")` }} />
-              <div className="admin-item-copy"><b>{product.name}</b><small>{product.id} · ₹{product.price.toLocaleString("en-IN")}</small></div>
-              <a className="button button-outline" href={`/admin?edit=${encodeURIComponent(product.id)}#product-form`}>Edit</a>
-              <form action={toggleTrendingAction}>
-                <input type="hidden" name="id" value={product.id} />
-                <input type="hidden" name="trending" value="off" />
-                <button className="button button-outline admin-delete" type="submit">Remove</button>
-              </form>
-            </div>
-          )) : <p className="admin-empty">No trending products yet, so the Trending section is hidden on the home page.</p>}
-        </div>
+        {trendingProducts.length ? (
+          <div className="admin-table-wrap is-compact">
+            <table className="admin-table">
+              <thead><tr><th>Product</th><th>Category</th><th>Price</th><th className="is-right">Actions</th></tr></thead>
+              <tbody>
+                {trendingProducts.map((product) => (
+                  <tr key={product.id}>
+                    <td><div className="admin-table-product"><div className="admin-thumb small" style={{ backgroundImage: `url("${product.image}")` }} /><div><b>{product.name}</b><small>{product.id}</small></div></div></td>
+                    <td><span className="admin-chip">{categories.find((item) => item.slug === product.category)?.name ?? product.category}</span></td>
+                    <td className="admin-table-price"><b>₹{product.price.toLocaleString("en-IN")}</b>{product.compareAtPrice ? <del>₹{product.compareAtPrice.toLocaleString("en-IN")}</del> : null}</td>
+                    <td className="is-right">
+                      <div className="admin-table-actions">
+                        <a className="admin-action" href={`/admin?edit=${encodeURIComponent(product.id)}#product-form`}>Edit</a>
+                        <form action={toggleTrendingAction}>
+                          <input type="hidden" name="id" value={product.id} />
+                          <input type="hidden" name="trending" value="off" />
+                          <button className="admin-action is-delete" type="submit">Remove</button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : <p className="admin-empty">No trending products yet, so the Trending section is hidden on the home page.</p>}
       </div>
 
       <div className="admin-card">
         <h2>Recent updates</h2>
         <p className="section-subtitle">The last 12 products added or edited. These also show on the home page.</p>
-        <div className="admin-list">
-          {recent.length ? recent.map((product) => (
-            <div className="admin-item" key={product.id}>
-              <div className="admin-thumb small" style={{ backgroundImage: `url("${product.image}")` }} />
-              <div className="admin-item-copy">
-                <b>{product.name}</b>
-                <small>
-                  {categories.find((item) => item.slug === product.category)?.name} · ₹{product.price.toLocaleString("en-IN")} ·{" "}
-                  {new Date(lastChanged(product)).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}
-                </small>
-              </div>
-              <a className="button button-outline" href={`/admin?edit=${encodeURIComponent(product.id)}#product-form`}>Edit</a>
-            </div>
-          )) : <p className="admin-empty">No updates yet. Products you add or edit will show here.</p>}
-        </div>
+        {recent.length ? (
+          <div className="admin-table-wrap is-compact">
+            <table className="admin-table">
+              <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Updated</th><th className="is-right">Actions</th></tr></thead>
+              <tbody>
+                {recent.map((product) => (
+                  <tr key={product.id}>
+                    <td><div className="admin-table-product"><div className="admin-thumb small" style={{ backgroundImage: `url("${product.image}")` }} /><div><b>{product.name}</b><small>{product.id}</small></div></div></td>
+                    <td><span className="admin-chip">{categories.find((item) => item.slug === product.category)?.name ?? product.category}</span></td>
+                    <td className="admin-table-price"><b>₹{product.price.toLocaleString("en-IN")}</b>{product.compareAtPrice ? <del>₹{product.compareAtPrice.toLocaleString("en-IN")}</del> : null}</td>
+                    <td className="admin-table-muted">{new Date(lastChanged(product)).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}</td>
+                    <td className="is-right"><a className="admin-action" href={`/admin?edit=${encodeURIComponent(product.id)}#product-form`}>Edit</a></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : <p className="admin-empty">No updates yet. Products you add or edit will show here.</p>}
       </div>
 
       <form id="product-form" action={saveProductAction} className="admin-form admin-card" key={editing?.id ?? "new"}>
