@@ -252,33 +252,65 @@ export default async function AdminPage({
           </a>
         ))}
       </div>
-      <div className="admin-list">
-        {visible.length ? visible.map((product) => {
-          const editParams = new URLSearchParams(listParams);
-          editParams.set("edit", product.id);
-          return (
-            <div className="admin-item" key={product.id}>
-              <div className="admin-thumb small" style={{ backgroundImage: `url("${product.image}")` }} />
-              <div className="admin-item-copy"><b>{product.name}{onHome.has(product.id) && <span className="admin-home-badge">On home page</span>}</b><small>{product.id} · ₹{product.price.toLocaleString("en-IN")}</small></div>
-              <form action={toggleTrendingAction}>
-                <input type="hidden" name="id" value={product.id} />
-                <input type="hidden" name="trending" value={product.trending ? "off" : "on"} />
-                <input type="hidden" name="returnCategory" value={category} />
-                <input type="hidden" name="returnQuery" value={query} />
-                <button className={`button button-outline admin-trend${product.trending ? " is-on" : ""}`} type="submit" aria-pressed={Boolean(product.trending)}>
-                  {product.trending ? "★ Trending" : "☆ Trending"}
-                </button>
-              </form>
-              <a className="button button-outline" href={`/admin?${editParams}#product-form`}>Edit</a>
-              <form action={deleteProductAction}>
-                <input type="hidden" name="id" value={product.id} />
-                <input type="hidden" name="returnCategory" value={category} />
-                <input type="hidden" name="returnQuery" value={query} />
-                <ConfirmSubmit className="button button-outline admin-delete" label="Delete" message={`Are you sure you want to delete "${product.name}"?`} />
-              </form>
-            </div>
-          );
-        }) : <p className="admin-empty">No products match “{query}”.</p>}
+      <div className="admin-table-wrap">
+        <table className="admin-table">
+          <thead>
+            <tr><th>Product</th><th>Category</th><th>Price</th><th>Material</th><th>Status</th><th>Updated</th><th className="is-right">Actions</th></tr>
+          </thead>
+          <tbody>
+            {visible.length ? visible.map((product) => {
+              const editParams = new URLSearchParams(listParams);
+              editParams.set("edit", product.id);
+              const changed = lastChanged(product);
+              return (
+                <tr key={product.id}>
+                  <td>
+                    <div className="admin-table-product">
+                      <div className="admin-thumb small" style={{ backgroundImage: `url("${product.image}")` }} />
+                      <div><b>{product.name}</b><small>{product.id}</small></div>
+                    </div>
+                  </td>
+                  <td><span className="admin-chip">{categories.find((item) => item.slug === product.category)?.name ?? product.category}</span></td>
+                  <td className="admin-table-price">
+                    <b>₹{product.price.toLocaleString("en-IN")}</b>
+                    {product.compareAtPrice ? <del>₹{product.compareAtPrice.toLocaleString("en-IN")}</del> : null}
+                  </td>
+                  <td className="admin-table-muted">{product.material || "—"}</td>
+                  <td>
+                    <div className="admin-table-status">
+                      <form action={toggleTrendingAction}>
+                        <input type="hidden" name="id" value={product.id} />
+                        <input type="hidden" name="trending" value={product.trending ? "off" : "on"} />
+                        <input type="hidden" name="returnCategory" value={category} />
+                        <input type="hidden" name="returnQuery" value={query} />
+                        <button className={`admin-trend-toggle${product.trending ? " is-on" : ""}`} type="submit" aria-pressed={Boolean(product.trending)} title={product.trending ? "Click to remove from Trending" : "Click to mark as Trending"}>
+                          {product.trending ? "★ Trending" : "☆ Trending"}
+                        </button>
+                      </form>
+                      {product.featured && <span className="admin-chip is-featured">Featured</span>}
+                      {product.newArrival && <span className="admin-chip is-new">Just arrived</span>}
+                      {onHome.has(product.id) && <span className="admin-chip is-home">On home</span>}
+                    </div>
+                  </td>
+                  <td className="admin-table-muted">{changed ? new Date(changed).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" }) : "—"}</td>
+                  <td className="is-right">
+                    <div className="admin-table-actions">
+                      <a className="admin-action" href={`/admin?${editParams}#product-form`}>Edit</a>
+                      <form action={deleteProductAction}>
+                        <input type="hidden" name="id" value={product.id} />
+                        <input type="hidden" name="returnCategory" value={category} />
+                        <input type="hidden" name="returnQuery" value={query} />
+                        <ConfirmSubmit className="admin-action is-delete" label="Delete" message={`Are you sure you want to delete "${product.name}"?`} />
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              );
+            }) : (
+              <tr><td colSpan={7} className="admin-empty">No products match “{query}”.</td></tr>
+            )}
+          </tbody>
+        </table>
       </div>
     </section>
   );
