@@ -16,7 +16,17 @@ function getAdminReturnParams(formData: FormData) {
   const query = String(formData.get("returnQuery") ?? "").trim();
   if (category !== "all" && categories.some((item) => item.slug === category)) params.set("category", category);
   if (query) params.set("q", query);
+  const per = String(formData.get("returnPer") ?? "");
+  const page = String(formData.get("returnPage") ?? "");
+  if (/^\d+$/.test(per)) params.set("per", per);
+  if (/^\d+$/.test(page) && page !== "1") params.set("page", page);
   return params;
+}
+
+// Where to go back to after a product action: the admin page the form was on (only admin pages are allowed).
+function adminPath(formData: FormData, fallback = "/admin/products") {
+  const path = String(formData.get("returnPath") ?? "");
+  return /^\/admin(\/[a-z-]+)?$/.test(path) ? path : fallback;
 }
 
 export async function login(formData: FormData) {
@@ -44,7 +54,7 @@ export async function saveProductAction(formData: FormData) {
     const params = new URLSearchParams(returnParams);
     if (id) params.set("edit", id);
     params.set("error", message);
-    redirect(`/admin?${params}`);
+    redirect(`/admin/add?${params}`);
   };
 
   if (!name) return fail("Please enter a product name.");
@@ -93,13 +103,13 @@ export async function saveProductAction(formData: FormData) {
   if (existing && existing.image !== image) await removeUpload(existing.image);
   revalidatePath("/", "layout");
   returnParams.set("saved", id ? "updated" : "added");
-  redirect(`/admin?${returnParams}`);
+  redirect(`/admin/products?${returnParams}`);
 }
 
 export async function saveSlideAction(formData: FormData) {
   if (!(await isAdmin())) redirect("/admin/login");
   const slot = Number(formData.get("slot"));
-  const back = (key: string, value: string) => redirect(`/admin?${new URLSearchParams({ [key]: value })}#strip`);
+  const back = (key: string, value: string) => redirect(`/admin/home-images?${new URLSearchParams({ [key]: value })}`);
   if (!Number.isInteger(slot) || slot < 0 || slot >= SLIDE_COUNT) back("error", "Unknown image slot.");
 
   const slides = await getSlides();
@@ -159,7 +169,7 @@ export async function clearSlideAction(formData: FormData) {
     }
   }
   revalidatePath("/", "layout");
-  redirect(`/admin?${new URLSearchParams(failure ? { error: failure } : { saved: "removed" })}#strip`);
+  redirect(`/admin/home-images?${new URLSearchParams(failure ? { error: failure } : { saved: "removed" })}`);
 }
 
 export async function saveCategoryImageAction(formData: FormData) {
@@ -234,10 +244,11 @@ export async function toggleTrendingAction(formData: FormData) {
     await setTrending(String(formData.get("id") ?? ""), formData.get("trending") === "on");
   } catch (error) {
     returnParams.set("error", error instanceof Error ? error.message : "Could not update Trending.");
-    redirect(`/admin?${returnParams}`);
+    redirect(`${adminPath(formData)}?${returnParams}`);
   }
   revalidatePath("/", "layout");
-  redirect(`/admin?${returnParams}`);
+  returnParams.set("saved", formData.get("trending") === "on" ? "trend-on" : "trend-off");
+  redirect(`${adminPath(formData)}?${returnParams}`);
 }
 
 export async function deleteProductAction(formData: FormData) {
@@ -248,10 +259,10 @@ export async function deleteProductAction(formData: FormData) {
     removed = await deleteProduct(String(formData.get("id") ?? ""));
   } catch (error) {
     returnParams.set("error", error instanceof Error ? error.message : "Could not delete the product.");
-    redirect(`/admin?${returnParams}`);
+    redirect(`${adminPath(formData)}?${returnParams}`);
   }
   if (removed) await removeUpload(removed.image);
   revalidatePath("/", "layout");
   returnParams.set("deleted", "1");
-  redirect(`/admin?${returnParams}`);
+  redirect(`${adminPath(formData)}?${returnParams}`);
 }

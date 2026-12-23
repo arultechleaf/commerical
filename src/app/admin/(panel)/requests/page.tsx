@@ -7,7 +7,7 @@ import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
 import RowMenu from "@/components/admin/RowMenu";
 import AdminPagination, { readPaging } from "@/components/admin/AdminPagination";
 import StatusSelect from "@/components/admin/StatusSelect";
-import { deleteRequestAction, logout, updateRequestStatusAction } from "../actions";
+import { deleteRequestAction, updateRequestStatusAction } from "@/app/admin/actions";
 
 export const metadata: Metadata = { title: "Orders & enquiries", robots: { index: false } };
 
@@ -34,14 +34,9 @@ export default async function RequestsPage({
   const newCount = all.filter((r) => (r.status ?? "new") === "new").length;
 
   return (
-    <section className="section shell admin-page">
+    <section className="admin-page">
       <div className="admin-head">
         <h1>Orders &amp; enquiries</h1>
-        <div className="admin-row">
-          <a className="button button-outline" href="/admin">Products</a>
-          <a className="button button-outline" href="/admin/categories">Categories</a>
-          <form action={logout}><button className="button button-outline" type="submit">Log out</button></form>
-        </div>
       </div>
       {error && <AdminToast key={`e${renderId}`} tone="error" message={error} />}
       {saved && <AdminToast key={`s${renderId}`} message={`${saved} updated successfully.`} />}

@@ -6,7 +6,7 @@ import { getProducts } from "@/lib/productStore";
 import AdminToast from "@/components/admin/AdminToast";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
 import ImageField from "@/components/forms/ImageField";
-import { logout, saveCategoryImageAction } from "../actions";
+import { saveCategoryImageAction } from "@/app/admin/actions";
 
 export const metadata: Metadata = { title: "Categories", robots: { index: false } };
 
@@ -21,14 +21,9 @@ export default async function CategoriesAdminPage({
   const [categories, custom, products] = await Promise.all([getCategories(), getCategoryImages(), getProducts()]);
 
   return (
-    <section className="section shell admin-page">
+    <section className="admin-page">
       <div className="admin-head">
         <h1>Home page photos</h1>
-        <div className="admin-row">
-          <a className="button button-outline" href="/admin">Products</a>
-          <a className="button button-outline" href="/admin/requests">Orders &amp; enquiries</a>
-          <form action={logout}><button className="button button-outline" type="submit">Log out</button></form>
-        </div>
       </div>
       {error && <AdminToast key={`e${renderId}`} tone="error" message={error} />}
       {saved && (

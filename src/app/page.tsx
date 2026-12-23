@@ -103,7 +103,7 @@ export default async function Home() {
             {trending.length > 0 ? (
               <ProductSwipe label="trending">{trending.map((product) => <ProductCard key={product.id} product={product} />)}</ProductSwipe>
             ) : (
-              <p className="trending-empty">No trending products yet. Only you (admin) can see this note. <Link href="/admin#trending">Choose trending products</Link></p>
+              <p className="trending-empty">No trending products yet. Only you (admin) can see this note. <Link href="/admin/products">Choose trending products</Link></p>
             )}
           </div>
         </section>
