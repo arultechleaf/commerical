@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 export default function ConfirmSubmit({ label, message, className }: { label: string; message: string; className?: string }) {
   const [open, setOpen] = useState(false);
@@ -9,7 +10,7 @@ export default function ConfirmSubmit({ label, message, className }: { label: st
   return (
     <>
       <button ref={buttonRef} className={className} type="button" onClick={() => setOpen(true)}>{label}</button>
-      {open && (
+      {open && createPortal(
         <div className="admin-modal-backdrop" role="presentation" onClick={() => setOpen(false)}>
           <div className="admin-modal" role="alertdialog" aria-modal="true" aria-label={message} onClick={(event) => event.stopPropagation()}>
             <p>{message}</p>
@@ -28,7 +29,8 @@ export default function ConfirmSubmit({ label, message, className }: { label: st
               <button className="button button-outline" type="button" onClick={() => setOpen(false)}>No</button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );

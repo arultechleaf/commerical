@@ -1377,3 +1377,17 @@ img, svg, video { max-width: 100%; }
 @supports not selector(::-webkit-scrollbar) {
   .admin-table-wrap { scrollbar-width: thin; scrollbar-color: #d8cbfb transparent; }
 }
+
+/* Row three-dot menu */
+.row-menu-button { display: inline-grid; place-items: center; width: 34px; height: 34px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: #7a6f93; cursor: pointer; transition: background .18s, color .18s, border-color .18s; }
+.row-menu-button:hover, .row-menu-button.is-open { border-color: #e1d8f3; background: #f5f0ff; color: #6d28d9; }
+.row-menu { position: fixed; z-index: 80; min-width: 150px; padding: 6px; border: 1px solid #ebe4f7; border-radius: 12px; background: #fff; box-shadow: 0 14px 36px rgba(46, 16, 101, .16), 0 2px 6px rgba(46, 16, 101, .06); transform: translateX(-100%); animation: row-menu-in .14s ease-out; }
+.row-menu.is-up { transform: translate(-100%, -100%); }
+.row-menu[hidden] { display: none; }
+.row-menu form { margin: 0; }
+.row-menu-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 12px; border: 0; border-radius: 8px; background: transparent; color: #3b2a57; font-size: 13px; font-weight: 500; text-align: left; cursor: pointer; transition: background .15s, color .15s; }
+.row-menu-item:hover { background: #f5f0ff; color: #6d28d9; }
+.row-menu-item.is-delete { color: #b3261e; }
+.row-menu-item.is-delete:hover { background: #fdecea; color: #b3261e; }
+.row-menu > * + * { margin-top: 2px; }
+@keyframes row-menu-in { from { opacity: 0; margin-top: -4px; } to { opacity: 1; margin-top: 0; } }

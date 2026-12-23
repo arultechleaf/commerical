@@ -5,6 +5,7 @@ import { isAdmin } from "@/lib/adminAuth";
 import { getProducts } from "@/lib/productStore";
 import ImageField from "@/components/forms/ImageField";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
+import RowMenu from "@/components/admin/RowMenu";
 import AdminToast from "@/components/admin/AdminToast";
 import { homeProductIds, lastChanged, recentlyUpdated } from "@/lib/homeProducts";
 import { statusLabels } from "@/data/orderStatus";
@@ -110,7 +111,7 @@ export default async function AdminPage({
                       <td className="admin-table-muted">{new Date(order.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}</td>
                       <td className="admin-table-price"><b>₹{(order.total ?? 0).toLocaleString("en-IN")}</b></td>
                       <td><em className={`order-status is-${status}`}>{statusLabels[status]}</em></td>
-                      <td className="is-right"><a className="admin-action" href={`/admin/requests?filter=order#${order.id}`}>View</a></td>
+                      <td className="is-right"><RowMenu><a className="row-menu-item" href={`/admin/requests?filter=order#${order.id}`}>View</a></RowMenu></td>
                     </tr>
                   );
                 })}
@@ -136,14 +137,14 @@ export default async function AdminPage({
                     <td><span className="admin-chip">{categories.find((item) => item.slug === product.category)?.name ?? product.category}</span></td>
                     <td className="admin-table-price"><b>₹{product.price.toLocaleString("en-IN")}</b>{product.compareAtPrice ? <del>₹{product.compareAtPrice.toLocaleString("en-IN")}</del> : null}</td>
                     <td className="is-right">
-                      <div className="admin-table-actions">
-                        <a className="admin-action" href={`/admin?edit=${encodeURIComponent(product.id)}#product-form`}>Edit</a>
+                      <RowMenu>
+                        <a className="row-menu-item" href={`/admin?edit=${encodeURIComponent(product.id)}#product-form`}>Edit</a>
                         <form action={toggleTrendingAction}>
                           <input type="hidden" name="id" value={product.id} />
                           <input type="hidden" name="trending" value="off" />
-                          <button className="admin-action is-delete" type="submit">Remove</button>
+                          <button className="row-menu-item is-delete" type="submit">Remove</button>
                         </form>
-                      </div>
+                      </RowMenu>
                     </td>
                   </tr>
                 ))}
@@ -169,7 +170,7 @@ export default async function AdminPage({
                     <td><span className="admin-chip">{categories.find((item) => item.slug === product.category)?.name ?? product.category}</span></td>
                     <td className="admin-table-price"><b>₹{product.price.toLocaleString("en-IN")}</b>{product.compareAtPrice ? <del>₹{product.compareAtPrice.toLocaleString("en-IN")}</del> : null}</td>
                     <td className="admin-table-muted">{new Date(lastChanged(product)).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}</td>
-                    <td className="is-right"><a className="admin-action" href={`/admin?edit=${encodeURIComponent(product.id)}#product-form`}>Edit</a></td>
+                    <td className="is-right"><RowMenu><a className="row-menu-item" href={`/admin?edit=${encodeURIComponent(product.id)}#product-form`}>Edit</a></RowMenu></td>
                   </tr>
                 ))}
               </tbody>
@@ -314,15 +315,15 @@ export default async function AdminPage({
                   </td>
                   <td className="admin-table-muted">{changed ? new Date(changed).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" }) : "—"}</td>
                   <td className="is-right">
-                    <div className="admin-table-actions">
-                      <a className="admin-action" href={`/admin?${editParams}#product-form`}>Edit</a>
+                    <RowMenu>
+                      <a className="row-menu-item" href={`/admin?${editParams}#product-form`}>Edit</a>
                       <form action={deleteProductAction}>
                         <input type="hidden" name="id" value={product.id} />
                         <input type="hidden" name="returnCategory" value={category} />
                         <input type="hidden" name="returnQuery" value={query} />
-                        <ConfirmSubmit className="admin-action is-delete" label="Delete" message={`Are you sure you want to delete "${product.name}"?`} />
+                        <ConfirmSubmit className="row-menu-item is-delete" label="Delete" message={`Are you sure you want to delete "${product.name}"?`} />
                       </form>
-                    </div>
+                    </RowMenu>
                   </td>
                 </tr>
               );

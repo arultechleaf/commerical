@@ -4,6 +4,7 @@ import { isAdmin } from "@/lib/adminAuth";
 import { getRequests, REQUEST_STATUSES } from "@/lib/requestStore";
 import AdminToast from "@/components/admin/AdminToast";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
+import RowMenu from "@/components/admin/RowMenu";
 import StatusSelect from "@/components/admin/StatusSelect";
 import { deleteRequestAction, logout, updateRequestStatusAction } from "../actions";
 
@@ -93,11 +94,13 @@ export default async function RequestsPage({
                       </form>
                     </td>
                     <td className="is-right">
-                      <form action={deleteRequestAction}>
-                        <input type="hidden" name="id" value={r.id} />
-                        <input type="hidden" name="returnFilter" value={filter} />
-                        <ConfirmSubmit className="admin-action is-delete" label="Delete" message={`Are you sure you want to delete ${r.id}?`} />
-                      </form>
+                      <RowMenu>
+                        <form action={deleteRequestAction}>
+                          <input type="hidden" name="id" value={r.id} />
+                          <input type="hidden" name="returnFilter" value={filter} />
+                          <ConfirmSubmit className="row-menu-item is-delete" label="Delete" message={`Are you sure you want to delete ${r.id}?`} />
+                        </form>
+                      </RowMenu>
                     </td>
                   </tr>
                 );
