@@ -1425,3 +1425,58 @@ img, svg, video { max-width: 100%; }
 .admin-stats .is-alert.has-new { border-color: #c4b5fd; background: #faf7ff; }
 .admin-stats .is-alert.has-new i { background: #8b5cf6; color: #fff; }
 .admin-stats .is-alert.has-new b { color: #6d28d9; }
+
+/* ===== Admin alignment pass ===== */
+.admin-page, .admin-login { width: min(1200px, calc(100% - 32px)); max-width: none; margin-inline: auto; }
+.admin-login { width: min(460px, calc(100% - 32px)); }
+.admin-head { margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid #ebe4f7; }
+.admin-head h1 { margin: 0; }
+.admin-head .admin-row { align-items: center; }
+.admin-stats { margin: 0 0 24px; }
+.admin-card { margin: 0 0 24px; padding: 24px; border: 1px solid #ebe4f7; border-radius: 18px; background: #fff; box-shadow: 0 4px 18px rgba(124, 92, 200, .05); }
+.admin-card > h2, .admin-card-head h2 { margin: 0 0 4px; font-size: 21px; line-height: 1.25; }
+.admin-card-head { margin-bottom: 4px; }
+.admin-card > .section-subtitle, .admin-card > p.section-subtitle { margin: 0 0 16px; max-width: 720px; color: #7a6f83; font-size: 13px; line-height: 1.55; }
+.admin-card > .admin-table-wrap.is-compact { margin-top: 12px; }
+.admin-count { padding: 4px 12px; border-radius: 999px; background: #f3eefc; color: #6b5a8e; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.admin-empty { margin: 12px 0 0; padding: 22px; border: 1px dashed #ddd2f3; border-radius: 14px; background: #fcfbff; color: #7a6f83; text-align: center; }
+
+/* Form: tidy two-column layout on wide screens */
+.admin-form { gap: 16px; }
+.admin-form label { color: #5b4d72; font-weight: 500; }
+.admin-form input:not([type="checkbox"]), .admin-form select, .admin-form textarea, .admin-search input { height: 44px; padding: 0 14px; border: 1px solid #e1d8f3; border-radius: 12px; background: #fff; transition: border-color .15s, box-shadow .15s; }
+.admin-form textarea { height: auto; min-height: 96px; padding: 12px 14px; }
+.admin-form input[type="file"] { height: auto; padding: 10px 14px; }
+.admin-form input:focus, .admin-form select:focus, .admin-form textarea:focus, .admin-search input:focus { border-color: #8b5cf6; outline: none; box-shadow: 0 0 0 4px rgba(139, 92, 246, .12); }
+.admin-row { gap: 14px; align-items: flex-end; }
+.admin-row .button, .admin-search .button { height: 44px; min-height: 44px; padding: 0 20px; border-radius: 12px; }
+.admin-checks { gap: 12px 24px; padding: 12px 14px; border: 1px solid #ebe4f7; border-radius: 12px; background: #fcfbff; }
+.admin-checks label { color: #3b2a57; font-weight: 500; }
+.admin-checks input { width: 17px; height: 17px; accent-color: #8b5cf6; }
+
+/* Products card: search + filter row */
+.admin-products-card .admin-card-head { margin-bottom: 16px; }
+.admin-search { margin: 0 0 14px; }
+.admin-search label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.admin-search > div { flex-wrap: nowrap; gap: 10px; }
+.admin-filter { gap: 8px; margin: 0 0 16px; }
+.admin-filter a { padding: 7px 14px; border: 1px solid #e1d8f3; border-radius: 999px; background: #fff; color: #5b3fa3; font-size: 13px; font-weight: 600; transition: all .15s; }
+.admin-filter a:hover { border-color: #8b5cf6; background: #f5f0ff; }
+.admin-filter a.is-active { border-color: transparent; background: linear-gradient(135deg, #c4b5fd, #8b5cf6); color: #fff; }
+.admin-filter strong { margin-right: 6px; color: #3b2a57; }
+.admin-pagination { margin-top: 16px; }
+.admin-table { min-width: 960px; }
+
+@media (min-width: 900px) {
+  .admin-form:has(> label) { grid-template-columns: 1fr 1fr; column-gap: 20px; }
+  .admin-form:has(> label) > h2, .admin-form:has(> label) > .admin-row, .admin-form:has(> label) > .admin-checks,
+  .admin-form:has(> label) > label:has(textarea), .admin-form:has(> label) > .admin-thumb, .admin-form:has(> label) > *:not(label):not(input) { grid-column: 1 / -1; }
+  .admin-strip-slot .admin-form, .admin-login .admin-form { grid-template-columns: 1fr; }
+}
+@media (max-width: 680px) {
+  .admin-head { padding-bottom: 14px; margin-bottom: 16px; }
+  .admin-card { padding: 16px; border-radius: 14px; }
+  .admin-search > div { flex-direction: column; }
+  .admin-filter { flex-wrap: nowrap; overflow-x: auto; }
+  .admin-filter a { flex: none; }
+}

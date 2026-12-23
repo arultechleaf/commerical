@@ -290,7 +290,9 @@ export default async function AdminPage({
         </div>
       </div>
 
-      <form className="admin-search" id="products" action="/admin">
+      <div className="admin-card admin-products-card" id="products">
+        <div className="admin-card-head"><h2>All products</h2><span className="admin-count">{visible.length} {visible.length === 1 ? "product" : "products"}</span></div>
+      <form className="admin-search" action="/admin">
         <input type="hidden" name="category" value={category} />
         <label htmlFor="admin-product-search">Search products</label>
         <div>
@@ -307,7 +309,6 @@ export default async function AdminPage({
       </form>
 
       <div className="admin-filter">
-        <strong>{visible.length} products</strong>
         {["all", ...categories.map((item) => item.slug)].map((slug) => (
           <a
             key={slug}
@@ -376,6 +377,7 @@ export default async function AdminPage({
         </table>
       </div>
       {visible.length > 0 && <AdminPagination basePath="/admin" params={filterParams} total={visible.length} perPage={paging.perPage} current={paging.current} pages={paging.pages} anchor="#products" />}
+      </div>
     </section>
   );
 }
