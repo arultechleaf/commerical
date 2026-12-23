@@ -1346,3 +1346,7 @@ img, svg, video { max-width: 100%; }
 .admin-table td.admin-empty { padding: 28px; color: #7a6f83; text-align: center; }
 .admin-table-wrap.is-compact { margin-top: 14px; }
 .admin-table-wrap.is-compact .admin-table { min-width: 620px; }
+.admin-table .is-center { width: 56px; text-align: center; }
+.admin-table-no { color: #9a8fb0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.admin-table td .admin-table-img { width: 54px; height: 54px; border-radius: 12px; border: 1px solid #ece4fb; box-shadow: 0 2px 6px rgba(124, 92, 200, .1); }
+.admin-table-product { min-width: 200px; }

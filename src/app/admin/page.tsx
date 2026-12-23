@@ -122,11 +122,13 @@ export default async function AdminPage({
         {trendingProducts.length ? (
           <div className="admin-table-wrap is-compact">
             <table className="admin-table">
-              <thead><tr><th>Product</th><th>Category</th><th>Price</th><th className="is-right">Actions</th></tr></thead>
+              <thead><tr><th className="is-center">S.No</th><th>Image</th><th>Product</th><th>Category</th><th>Price</th><th className="is-right">Actions</th></tr></thead>
               <tbody>
-                {trendingProducts.map((product) => (
+                {trendingProducts.map((product, index) => (
                   <tr key={product.id}>
-                    <td><div className="admin-table-product"><div className="admin-thumb small" style={{ backgroundImage: `url("${product.image}")` }} /><div><b>{product.name}</b><small>{product.id}</small></div></div></td>
+                    <td className="is-center admin-table-no">{index + 1}</td>
+                    <td><div className="admin-thumb small admin-table-img" style={{ backgroundImage: `url("${product.image}")` }} role="img" aria-label={product.name} /></td>
+                    <td><div className="admin-table-product"><div><b>{product.name}</b><small>{product.id}</small></div></div></td>
                     <td><span className="admin-chip">{categories.find((item) => item.slug === product.category)?.name ?? product.category}</span></td>
                     <td className="admin-table-price"><b>₹{product.price.toLocaleString("en-IN")}</b>{product.compareAtPrice ? <del>₹{product.compareAtPrice.toLocaleString("en-IN")}</del> : null}</td>
                     <td className="is-right">
@@ -153,11 +155,13 @@ export default async function AdminPage({
         {recent.length ? (
           <div className="admin-table-wrap is-compact">
             <table className="admin-table">
-              <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Updated</th><th className="is-right">Actions</th></tr></thead>
+              <thead><tr><th className="is-center">S.No</th><th>Image</th><th>Product</th><th>Category</th><th>Price</th><th>Updated</th><th className="is-right">Actions</th></tr></thead>
               <tbody>
-                {recent.map((product) => (
+                {recent.map((product, index) => (
                   <tr key={product.id}>
-                    <td><div className="admin-table-product"><div className="admin-thumb small" style={{ backgroundImage: `url("${product.image}")` }} /><div><b>{product.name}</b><small>{product.id}</small></div></div></td>
+                    <td className="is-center admin-table-no">{index + 1}</td>
+                    <td><div className="admin-thumb small admin-table-img" style={{ backgroundImage: `url("${product.image}")` }} role="img" aria-label={product.name} /></td>
+                    <td><div className="admin-table-product"><div><b>{product.name}</b><small>{product.id}</small></div></div></td>
                     <td><span className="admin-chip">{categories.find((item) => item.slug === product.category)?.name ?? product.category}</span></td>
                     <td className="admin-table-price"><b>₹{product.price.toLocaleString("en-IN")}</b>{product.compareAtPrice ? <del>₹{product.compareAtPrice.toLocaleString("en-IN")}</del> : null}</td>
                     <td className="admin-table-muted">{new Date(lastChanged(product)).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}</td>
@@ -270,21 +274,18 @@ export default async function AdminPage({
       <div className="admin-table-wrap">
         <table className="admin-table">
           <thead>
-            <tr><th>Product</th><th>Category</th><th>Price</th><th>Material</th><th>Status</th><th>Updated</th><th className="is-right">Actions</th></tr>
+            <tr><th className="is-center">S.No</th><th>Image</th><th>Product</th><th>Category</th><th>Price</th><th>Material</th><th>Status</th><th>Updated</th><th className="is-right">Actions</th></tr>
           </thead>
           <tbody>
-            {visible.length ? visible.map((product) => {
+            {visible.length ? visible.map((product, index) => {
               const editParams = new URLSearchParams(listParams);
               editParams.set("edit", product.id);
               const changed = lastChanged(product);
               return (
                 <tr key={product.id}>
-                  <td>
-                    <div className="admin-table-product">
-                      <div className="admin-thumb small" style={{ backgroundImage: `url("${product.image}")` }} />
-                      <div><b>{product.name}</b><small>{product.id}</small></div>
-                    </div>
-                  </td>
+<td className="is-center admin-table-no">{index + 1}</td>
+                    <td><div className="admin-thumb small admin-table-img" style={{ backgroundImage: `url("${product.image}")` }} role="img" aria-label={product.name} /></td>
+                    <td><div className="admin-table-product"><div><b>{product.name}</b><small>{product.id}</small></div></div></td>
                   <td><span className="admin-chip">{categories.find((item) => item.slug === product.category)?.name ?? product.category}</span></td>
                   <td className="admin-table-price">
                     <b>₹{product.price.toLocaleString("en-IN")}</b>
@@ -322,7 +323,7 @@ export default async function AdminPage({
                 </tr>
               );
             }) : (
-              <tr><td colSpan={7} className="admin-empty">No products match “{query}”.</td></tr>
+              <tr><td colSpan={9} className="admin-empty">No products match “{query}”.</td></tr>
             )}
           </tbody>
         </table>
