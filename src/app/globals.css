@@ -1601,3 +1601,19 @@ img, svg, video { max-width: 100%; }
   .mega-menu a { color: #5a4a4e; }
 }
 .site-header::after { display: none; }
+
+/* Booking list in the bag */
+.booking-list-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; border: 1px solid #f3d3de; border-radius: 14px; background: #fff5f8; }
+.booking-list-head small { color: #9a7d88; font-size: 12px; }
+.booking-check { display: inline-flex; align-items: center; gap: 10px; color: #6b1033; font-size: 14px; font-weight: 600; cursor: pointer; }
+.booking-check input { width: 20px; height: 20px; margin: 0; accent-color: #c2185b; cursor: pointer; }
+.cart-line { position: relative; }
+.booking-check-line { align-self: center; padding-right: 4px; }
+.cart-line.is-skipped { opacity: .5; }
+.cart-line.is-skipped .cart-line-photo { filter: grayscale(.6); }
+.cart-line:has(.booking-check-line) { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+.summary-total strong { color: #c2185b; font-size: 20px; }
+.order-form textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 14px; resize: vertical; }
+.whatsapp-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; background: #25d366; color: #fff; font-weight: 700; box-shadow: 0 8px 20px rgba(37, 211, 102, .3); }
+.whatsapp-button:hover:not(:disabled) { background: #1ebe5b; color: #fff; }
+.whatsapp-button:disabled { background: #b9c9bf; box-shadow: none; cursor: not-allowed; }
