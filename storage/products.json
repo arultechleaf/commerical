@@ -1,18 +1,5 @@
 [
   {
-    "id": "jewellery-001",
-    "name": "Rose Gold Petal Glow",
-    "category": "jewellery",
-    "price": 120,
-    "compareAtPrice": 249,
-    "image": "/uploads/2b2b31ff-640b-4ffd-93ef-92930264c358.jpg",
-    "description": "Petal Glow is a lovely little finishing touch, selected for its playful detail and easy-to-style feel. A thoughtful treat for you or someone special.",
-    "material": "Rose-gold tone",
-    "featured": true,
-    "newArrival": true,
-    "createdAt": 1795077049507
-  },
-  {
     "id": "jewellery-002",
     "name": "Golden Petal Glow",
     "category": "jewellery",
@@ -3105,18 +3092,6 @@
     "image": "/images/photo-1617038220319-276d3cfab638.jpg",
     "description": "Pearl Petal Clip is a lovely little finishing touch, selected for its playful detail and easy-to-style feel. A thoughtful treat for you or someone special.",
     "material": "Enamel detail",
-    "featured": false,
-    "newArrival": false
-  },
-  {
-    "id": "accessories-020",
-    "name": "Silver Pearl Petal Clip",
-    "category": "accessories",
-    "price": 830,
-    "compareAtPrice": 1005,
-    "image": "/images/photo-1611652022419-a9419f74343d.jpg",
-    "description": "Pearl Petal Clip is a lovely little finishing touch, selected for its playful detail and easy-to-style feel. A thoughtful treat for you or someone special.",
-    "material": "Silver-tone alloy",
     "featured": false,
     "newArrival": false
   },
