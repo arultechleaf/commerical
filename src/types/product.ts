@@ -15,6 +15,7 @@ export type Product = {
   description: string;
   material: string;
   featured?: boolean;
+  trending?: boolean;
   newArrival?: boolean;
   createdAt?: number;
   updatedAt?: number;

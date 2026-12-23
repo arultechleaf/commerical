@@ -17,6 +17,7 @@ export function pickHomeProducts(products: Product[]) {
   const byNewest = [...products].sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
   return {
     featured: products.filter((product) => product.featured).slice(0, 8),
+    trending: products.filter((product) => product.trending).slice(0, 12),
     recent: recentlyUpdated(products, 12),
     // Newest "just arrived" product for the big spotlight card (falls back to the newest product overall).
     spotlight: byNewest.find((product) => isNewArrival(product)) ?? byNewest[0],
@@ -24,8 +25,8 @@ export function pickHomeProducts(products: Product[]) {
 }
 
 export function homeProductIds(products: Product[], slides: Slide[]) {
-  const { featured, recent, spotlight } = pickHomeProducts(products);
-  const ids = new Set([...featured, ...recent].map((product) => product.id));
+  const { featured, trending, recent, spotlight } = pickHomeProducts(products);
+  const ids = new Set([...featured, ...trending, ...recent].map((product) => product.id));
   if (spotlight) ids.add(spotlight.id);
   for (const slide of slides) if (slide.image && slide.productId) ids.add(slide.productId);
   return ids;

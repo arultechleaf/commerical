@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Playfair_Display, Poppins } from "next/font/google";
 import "./globals.css";
 import Providers from "@/components/providers";
 import RobotMascot from "@/components/RobotMascot";
@@ -6,6 +7,9 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { getProducts } from "@/lib/productStore";
 import { connection } from "next/server";
+
+const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-heading", display: "swap" });
+const poppins = Poppins({ subsets: ["latin"], weight: ["300", "400", "500", "600", "700"], variable: "--font-body", display: "swap" });
 
 export const metadata: Metadata = {
   title: {
@@ -26,7 +30,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   ].slice(0, 8);
 
   return (
-    <html lang="en" data-scroll-behavior="smooth">
+    <html lang="en" data-scroll-behavior="smooth" className={`${playfair.variable} ${poppins.variable}`}>
       <body>
         <Providers>
           <Header />

@@ -17,7 +17,7 @@ export default async function Home() {
   await connection();
   const [products, categories, admin, siteImages] = await Promise.all([getProducts(), getCategories(), isAdmin(), getCategoryImages()]);
   const heroImage = siteImages[HERO_KEY];
-  const { featured, recent, spotlight } = pickHomeProducts(products);
+  const { featured, trending, recent, spotlight } = pickHomeProducts(products);
   // Enough copies of the categories to be wider than any screen.
   const categoryLoop = Array.from({ length: Math.ceil(8 / categories.length) }, () => categories).flat();
   const chosen = (await getSlides()).filter((slide) => slide.image);
@@ -92,6 +92,22 @@ export default async function Home() {
           ))}
         </div>
       </div>
+
+      {(trending.length > 0 || admin) && (
+        <section className="section trending-section">
+          <div className="shell">
+            <div className="section-heading">
+              <div><span className="trending-pill">🔥 Trending Collection</span><h2>Trending now</h2><p className="section-subtitle">The pieces our shoppers love most right now.</p></div>
+              {trending.length > 0 && <Link href="/shop?filter=trending" className="inline-link">See all trending <ArrowRight size={15} /></Link>}
+            </div>
+            {trending.length > 0 ? (
+              <ProductSwipe label="trending">{trending.map((product) => <ProductCard key={product.id} product={product} />)}</ProductSwipe>
+            ) : (
+              <p className="trending-empty">No trending products yet. Only you (admin) can see this note. <Link href="/admin#trending">Choose trending products</Link></p>
+            )}
+          </div>
+        </section>
+      )}
 
       {featured.length > 0 && (
         <section className="section featured-section">

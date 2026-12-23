@@ -78,6 +78,15 @@ export async function saveProduct(input: Omit<Product, "id"> & { id?: string; cu
   await writeAll(products);
 }
 
+// Turns the Trending mark on or off without counting as an edit (the product keeps its place in "Recent updates").
+export async function setTrending(id: string, trending: boolean) {
+  const products = await readAll();
+  const target = products.find((product) => product.id === id);
+  if (!target) throw new Error("Product not found");
+  target.trending = trending;
+  await writeAll(products);
+}
+
 export async function deleteProduct(id: string) {
   const products = await readAll();
   const target = products.find((product) => product.id === id);

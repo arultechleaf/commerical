@@ -54,6 +54,7 @@ export default function ProductCatalog({
       if (flag === "new" && !isNewArrival(product)) return false;
       if (flag === "sale" && !product.compareAtPrice) return false;
       if (flag === "best" && !product.featured) return false;
+      if (flag === "trending" && !product.trending) return false;
       const selectedCategory = category === "all" || product.category === category;
       const categoryName = categories.find((item) => item.slug === product.category)?.name ?? "";
       const matchesQuery =
@@ -77,6 +78,7 @@ export default function ProductCatalog({
     { label: "All products", active: !query && min === undefined && max === undefined && flag === "all", set: () => { setQuery(""); setMin(undefined); setMax(undefined); setFlag("all"); } },
     { label: "Under ₹300", active: max === 300 && min === undefined, set: () => { setQuery(""); setMin(undefined); setMax(300); setFlag("all"); } },
     { label: "On sale", active: flag === "sale", set: () => { setQuery(""); setMin(undefined); setMax(undefined); setFlag("sale"); } },
+    { label: "Trending", active: flag === "trending", set: () => { setQuery(""); setMin(undefined); setMax(undefined); setFlag("trending"); } },
     { label: "Bestsellers", active: flag === "best", set: () => { setQuery(""); setMin(undefined); setMax(undefined); setFlag("best"); } },
     { label: "Pearl", active: query === "pearl", set: () => { setQuery("pearl"); setMin(undefined); setMax(undefined); setFlag("all"); } },
   ];

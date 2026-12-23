@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { categories } from "@/data/categories";
 import { endAdminSession, isAdmin, credentialsMatch, startAdminSession } from "@/lib/adminAuth";
-import { deleteProduct, getProduct, removeUpload, saveProduct, saveUpload } from "@/lib/productStore";
+import { deleteProduct, getProduct, removeUpload, saveProduct, saveUpload, setTrending } from "@/lib/productStore";
 import { getSlides, saveSlides, SLIDE_COUNT } from "@/lib/marqueeStore";
 import { getCategoryImages, HERO_KEY, saveCategoryImages } from "@/lib/categoryImageStore";
 import type { CategorySlug } from "@/types/product";
@@ -83,6 +83,7 @@ export async function saveProductAction(formData: FormData) {
       description: String(formData.get("description") ?? "").trim() || `${name} is a lovely little finishing touch.`,
       material: String(formData.get("material") ?? "").trim(),
       featured: formData.get("featured") === "on",
+      trending: formData.get("trending") === "on",
       newArrival: formData.get("newArrival") === "on",
     });
   } catch (error) {
@@ -223,6 +224,19 @@ export async function deleteRequestAction(formData: FormData) {
   try { await deleteRequest(id); }
   catch (error) { failure = error instanceof Error ? error.message : "Could not delete."; }
   requestsBack(failure ? { error: failure } : { deleted: id }, formData);
+}
+
+export async function toggleTrendingAction(formData: FormData) {
+  if (!(await isAdmin())) redirect("/admin/login");
+  const returnParams = getAdminReturnParams(formData);
+  try {
+    await setTrending(String(formData.get("id") ?? ""), formData.get("trending") === "on");
+  } catch (error) {
+    returnParams.set("error", error instanceof Error ? error.message : "Could not update Trending.");
+    redirect(`/admin?${returnParams}`);
+  }
+  revalidatePath("/", "layout");
+  redirect(`/admin?${returnParams}`);
 }
 
 export async function deleteProductAction(formData: FormData) {

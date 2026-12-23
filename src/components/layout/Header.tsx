@@ -22,7 +22,7 @@ const range = (base: string) => [
 ];
 const links: NavLink[] = [
   { href: "/shop?filter=new", label: "New in", NavIcon: Sparkles, heading: "Just landed",
-    types: [{ label: "New chains", href: "/shop?filter=new&cat=chains", Icon: Link2 }, { label: "New earrings", href: "/shop?filter=new&cat=earrings", Icon: Gem }, { label: "New bangles", href: "/shop?filter=new&cat=bangles", Icon: CircleDot }, { label: "New hair", href: "/shop?filter=new&cat=accessories", Icon: Sparkles }, { label: "New jewellery", href: "/shop?filter=new&cat=jewellery", Icon: Heart }],
+    types: [{ label: "🔥 Trending", href: "/shop?filter=trending", Icon: Sparkles }, { label: "New chains", href: "/shop?filter=new&cat=chains", Icon: Link2 }, { label: "New earrings", href: "/shop?filter=new&cat=earrings", Icon: Gem }, { label: "New bangles", href: "/shop?filter=new&cat=bangles", Icon: CircleDot }, { label: "New hair", href: "/shop?filter=new&cat=accessories", Icon: Sparkles }, { label: "New jewellery", href: "/shop?filter=new&cat=jewellery", Icon: Heart }],
     lists: [
       { title: "Fresh arrivals", items: [{ label: "All new products", href: "/shop?filter=new" }, { label: "New under ₹300", href: "/shop?filter=new&max=300" }, { label: "New above ₹500", href: "/shop?filter=new&min=500" }] },
       { title: "Upcoming", items: [{ label: "Coming soon", href: "/enquiry", tag: "Soon" }, { label: "Pre-order enquiry", href: "/enquiry" }, { label: "Get notified", href: "/enquiry" }] },

@@ -54,9 +54,10 @@ export default function ProductCard({ product }: { product: Product }) {
         />
         {discount > 0 ? (
           <span className="sale-badge">-{discount}%</span>
-        ) : isNewArrival(product) ? (
+        ) : isNewArrival(product) && !product.trending ? (
           <span className="product-tag">Just arrived</span>
         ) : null}
+        {product.trending && <span className="product-tag is-trending">🔥 Trending</span>}
         <div className="product-actions">
           <button
             className="add-to-cart-button"
@@ -81,6 +82,9 @@ export default function ProductCard({ product }: { product: Product }) {
           <strong>₹{product.price.toLocaleString("en-IN")}</strong>
           <span className="price-unit">/pcs</span>
         </div>
+        <button className="card-add-button" onClick={() => dispatch(addToCart(product.id))}>
+          <ShoppingCart size={16} strokeWidth={2.2} /> Add to cart
+        </button>
       </div>
     </article>
   );

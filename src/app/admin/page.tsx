@@ -10,7 +10,7 @@ import { homeProductIds, lastChanged, recentlyUpdated } from "@/lib/homeProducts
 import { statusLabels } from "@/data/orderStatus";
 import { getRequests } from "@/lib/requestStore";
 import { getSlides, SLIDE_COUNT } from "@/lib/marqueeStore";
-import { clearSlideAction, deleteProductAction, logout, saveProductAction, saveSlideAction } from "./actions";
+import { clearSlideAction, deleteProductAction, toggleTrendingAction, logout, saveProductAction, saveSlideAction } from "./actions";
 
 export const metadata: Metadata = { title: "Manage products", robots: { index: false } };
 
@@ -27,6 +27,7 @@ export default async function AdminPage({
   const [products, slides, requests] = await Promise.all([getProducts(), getSlides(), getRequests()]);
   const onHome = homeProductIds(products, slides);
   const recent = recentlyUpdated(products, 12);
+  const trendingProducts = products.filter((product) => product.trending);
   const newRequests = requests.filter((request) => (request.status ?? "new") === "new");
   const recentOrders = requests
     .filter((request) => request.kind === "order")
@@ -115,6 +116,25 @@ export default async function AdminPage({
         </div>
       </div>
 
+      <div className="admin-card" id="trending">
+        <h2>🔥 Trending products ({trendingProducts.length})</h2>
+        <p className="section-subtitle">Only these show in “Trending now” on the home page and the shop’s Trending filter. To add one, click ☆ Trending next to it in the product list below, or tick “Trending now” when adding or editing.</p>
+        <div className="admin-list">
+          {trendingProducts.length ? trendingProducts.map((product) => (
+            <div className="admin-item" key={product.id}>
+              <div className="admin-thumb small" style={{ backgroundImage: `url("${product.image}")` }} />
+              <div className="admin-item-copy"><b>{product.name}</b><small>{product.id} · ₹{product.price.toLocaleString("en-IN")}</small></div>
+              <a className="button button-outline" href={`/admin?edit=${encodeURIComponent(product.id)}#product-form`}>Edit</a>
+              <form action={toggleTrendingAction}>
+                <input type="hidden" name="id" value={product.id} />
+                <input type="hidden" name="trending" value="off" />
+                <button className="button button-outline admin-delete" type="submit">Remove</button>
+              </form>
+            </div>
+          )) : <p className="admin-empty">No trending products yet, so the Trending section is hidden on the home page.</p>}
+        </div>
+      </div>
+
       <div className="admin-card">
         <h2>Recent updates</h2>
         <p className="section-subtitle">The last 12 products added or edited. These also show on the home page.</p>
@@ -160,6 +180,7 @@ export default async function AdminPage({
         {editing && <div className="admin-thumb" style={{ backgroundImage: `url("${editing.image}")` }} role="img" aria-label="Current image" />}
         <div className="admin-checks">
           <label><input type="checkbox" name="featured" defaultChecked={editing?.featured} /> Featured on home page</label>
+          <label><input type="checkbox" name="trending" defaultChecked={editing?.trending} /> Trending now</label>
           <label><input type="checkbox" name="newArrival" defaultChecked={editing ? editing.newArrival : true} /> Just arrived tag</label>
         </div>
         <div className="admin-row">
@@ -239,6 +260,15 @@ export default async function AdminPage({
             <div className="admin-item" key={product.id}>
               <div className="admin-thumb small" style={{ backgroundImage: `url("${product.image}")` }} />
               <div className="admin-item-copy"><b>{product.name}{onHome.has(product.id) && <span className="admin-home-badge">On home page</span>}</b><small>{product.id} · ₹{product.price.toLocaleString("en-IN")}</small></div>
+              <form action={toggleTrendingAction}>
+                <input type="hidden" name="id" value={product.id} />
+                <input type="hidden" name="trending" value={product.trending ? "off" : "on"} />
+                <input type="hidden" name="returnCategory" value={category} />
+                <input type="hidden" name="returnQuery" value={query} />
+                <button className={`button button-outline admin-trend${product.trending ? " is-on" : ""}`} type="submit" aria-pressed={Boolean(product.trending)}>
+                  {product.trending ? "★ Trending" : "☆ Trending"}
+                </button>
+              </form>
               <a className="button button-outline" href={`/admin?${editParams}#product-form`}>Edit</a>
               <form action={deleteProductAction}>
                 <input type="hidden" name="id" value={product.id} />
