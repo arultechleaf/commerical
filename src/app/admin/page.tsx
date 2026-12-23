@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CircleDot, Flame, Gem, Link2, MessageCircle, Package, Ribbon, ShoppingBag, Sparkles, type LucideIcon } from "lucide-react";
 import { redirect } from "next/navigation";
 import { categories } from "@/data/categories";
 import { isAdmin } from "@/lib/adminAuth";
@@ -15,6 +16,8 @@ import { getSlides, SLIDE_COUNT } from "@/lib/marqueeStore";
 import { clearSlideAction, deleteProductAction, deleteRequestAction, toggleTrendingAction, logout, saveProductAction, saveSlideAction } from "./actions";
 
 export const metadata: Metadata = { title: "Manage products", robots: { index: false } };
+
+const categoryIcons: Record<string, LucideIcon> = { jewellery: Gem, chains: Link2, bangles: CircleDot, earrings: Sparkles, accessories: Ribbon };
 
 export default async function AdminPage({
   searchParams,
@@ -86,14 +89,31 @@ export default async function AdminPage({
       {deleted && <AdminToast key={`d${renderId}`} message="Product deleted successfully." />}
 
       <div className="admin-stats">
-        <a href="/admin"><b>{products.length}</b><span>Total products</span></a>
-        {categories.map((item) => (
-          <a key={item.slug} href={`/admin?category=${item.slug}#products`}>
-            <b>{products.filter((product) => product.category === item.slug).length}</b><span>{item.name}</span>
-          </a>
-        ))}
-        <a className="is-alert" href="/admin/requests?filter=order"><b>{newOrders}</b><span>New orders</span></a>
-        <a className="is-alert" href="/admin/requests?filter=enquiry"><b>{newRequests.length - newOrders}</b><span>New enquiries</span></a>
+        <a href="/admin#products" className="is-total">
+          <i><Package size={20} /></i>
+          <span><b>{products.length}</b><em>Total products</em><small>Everything in your shop</small></span>
+        </a>
+        {categories.map((item) => {
+          const Icon = categoryIcons[item.slug] ?? Package;
+          return (
+            <a key={item.slug} href={`/admin?category=${item.slug}#products`}>
+              <i><Icon size={20} /></i>
+              <span><b>{products.filter((product) => product.category === item.slug).length}</b><em>{item.name}</em><small>Click to see these products</small></span>
+            </a>
+          );
+        })}
+        <a href="/admin#trending" className="is-trend">
+          <i><Flame size={20} /></i>
+          <span><b>{trendingProducts.length}</b><em>Trending</em><small>Shown in Trending on home</small></span>
+        </a>
+        <a className={`is-alert${newOrders ? " has-new" : ""}`} href="/admin/requests?filter=order">
+          <i><ShoppingBag size={20} /></i>
+          <span><b>{newOrders}</b><em>New orders</em><small>{newOrders ? "Waiting for you to confirm" : "No new orders"}</small></span>
+        </a>
+        <a className={`is-alert${newRequests.length - newOrders ? " has-new" : ""}`} href="/admin/requests?filter=enquiry">
+          <i><MessageCircle size={20} /></i>
+          <span><b>{newRequests.length - newOrders}</b><em>New enquiries</em><small>{newRequests.length - newOrders ? "Questions waiting for a reply" : "No new questions"}</small></span>
+        </a>
       </div>
 
       <div className="admin-card">
