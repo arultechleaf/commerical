@@ -1352,7 +1352,7 @@ img, svg, video { max-width: 100%; }
 .admin-table-product { min-width: 200px; }
 
 /* Admin tables: smooth scroll box */
-.admin-table-wrap { max-height: 72vh; overflow: auto; overscroll-behavior: contain; scroll-behavior: smooth; scrollbar-width: thin; scrollbar-color: #c4b5fd #f5f0ff; }
+.admin-table-wrap { max-height: 72vh; overflow: auto; overscroll-behavior: contain; scroll-behavior: smooth; }
 .admin-table-wrap.is-compact { max-height: 420px; }
 .admin-table-wrap::-webkit-scrollbar { width: 8px; height: 8px; }
 .admin-table-wrap::-webkit-scrollbar-track { background: #f5f0ff; border-radius: 999px; }
@@ -1374,3 +1374,6 @@ img, svg, video { max-width: 100%; }
 .admin-table-wrap::-webkit-scrollbar-track { margin: 44px 0 10px; background: transparent; }
 .admin-table-wrap::-webkit-scrollbar-thumb { border: 0; background: #d8cbfb; }
 .admin-table-wrap::-webkit-scrollbar-corner { background: transparent; }
+@supports not selector(::-webkit-scrollbar) {
+  .admin-table-wrap { scrollbar-width: thin; scrollbar-color: #d8cbfb transparent; }
+}
