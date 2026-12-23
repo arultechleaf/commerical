@@ -8,6 +8,7 @@ import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import ProductImage from "./ProductImage";
 import { addToCart } from "@/redux/slices/cartSlice";
 import { isNewArrival } from "@/lib/isNew";
+import { categories } from "@/data/categories";
 import { toggleWishlist } from "@/redux/slices/wishlistSlice";
 
 export default function ProductCard({ product }: { product: Product }) {
@@ -52,12 +53,11 @@ export default function ProductCard({ product }: { product: Product }) {
           onTouchMove={() => setActionsOpen(true)}
           onClick={handlePhotoClick}
         />
-        {discount > 0 ? (
-          <span className="sale-badge">-{discount}%</span>
-        ) : isNewArrival(product) && !product.trending ? (
-          <span className="product-tag">Just arrived</span>
-        ) : null}
-        {product.trending && <span className="product-tag is-trending">🔥 Trending</span>}
+        <div className="card-tags">
+          {product.trending && <span className="card-tag is-trending"><i aria-hidden="true" />Trending</span>}
+          {discount > 0 && <span className="card-tag is-sale">-{discount}%</span>}
+          {!product.trending && !discount && isNewArrival(product) && <span className="card-tag"><i aria-hidden="true" />Just arrived</span>}
+        </div>
         <div className="product-actions">
           <button
             className="add-to-cart-button"
@@ -76,14 +76,14 @@ export default function ProductCard({ product }: { product: Product }) {
         </div>
       </div>
       <div className="product-card-info">
+        <span className="card-category">{categories.find((item) => item.slug === product.category)?.name ?? product.category}</span>
         <Link href={`/products/${product.id}`} className="product-title">{product.name}</Link>
         <div className="product-price">
           {product.compareAtPrice && <del>₹{product.compareAtPrice.toLocaleString("en-IN")}</del>}
           <strong>₹{product.price.toLocaleString("en-IN")}</strong>
-          <span className="price-unit">/pcs</span>
         </div>
         <button className="card-add-button" onClick={() => dispatch(addToCart(product.id))}>
-          <ShoppingCart size={16} strokeWidth={2.2} /> Add to cart
+          Add to bag
         </button>
       </div>
     </article>
