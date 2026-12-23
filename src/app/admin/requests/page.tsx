@@ -55,47 +55,57 @@ export default async function RequestsPage({
         ))}
       </div>
 
-      <div className="admin-list">
-        {requests.length ? requests.map((r) => {
-          const status = r.status ?? "new";
-          return (
-            <article className={`admin-card request-card is-${status}`} key={r.id} id={r.id}>
-              <div className="request-head">
-                <div>
-                  <strong className="request-id">{r.id}</strong>
-                  <span className={`request-kind is-${r.kind}`}>{r.kind === "order" ? "Order" : "Enquiry"}</span>
-                </div>
-                <small>{new Date(r.createdAt).toLocaleString("en-IN")}</small>
-              </div>
-              <p>
-                <b>{r.name}</b>
-                {r.phone && <> · <a href={`tel:${r.phone}`}>{r.phone}</a></>}
-                {r.email && <> · <a href={`mailto:${r.email}`}>{r.email}</a></>}
-              </p>
-              {r.subject && <p>{r.subject}</p>}
-              {r.message && <p>{r.message}</p>}
-              {r.items && (
-                <ul>
-                  {r.items.map((item) => <li key={item.id}>{item.name} ({item.id.toUpperCase()}) × {item.quantity} = ₹{(item.price * item.quantity).toLocaleString("en-IN")}</li>)}
-                  <li><b>Total ₹{(r.total ?? 0).toLocaleString("en-IN")}</b></li>
-                </ul>
-              )}
-              <div className="request-actions">
-                <form action={updateRequestStatusAction}>
-                  <input type="hidden" name="id" value={r.id} />
-                  <input type="hidden" name="returnFilter" value={filter} />
-                  <label className="request-status">Status <StatusSelect value={status} statuses={REQUEST_STATUSES} /></label>
-                </form>
-                <form action={deleteRequestAction}>
-                  <input type="hidden" name="id" value={r.id} />
-                  <input type="hidden" name="returnFilter" value={filter} />
-                  <ConfirmSubmit className="button button-outline admin-delete" label="Delete" message={`Are you sure you want to delete ${r.id}?`} />
-                </form>
-              </div>
-            </article>
-          );
-        }) : <p className="admin-empty">No {filter === "order" ? "orders" : filter === "enquiry" ? "enquiries" : "orders or enquiries"} yet.</p>}
-      </div>
+      {requests.length ? (
+        <div className="admin-table-wrap">
+          <table className="admin-table admin-request-table">
+            <thead><tr><th className="is-center">S.No</th><th>ID</th><th>Type</th><th>Date</th><th>Customer</th><th>Details</th><th>Total</th><th>Status</th><th className="is-right">Actions</th></tr></thead>
+            <tbody>
+              {requests.map((r, index) => {
+                const status = r.status ?? "new";
+                return (
+                  <tr key={r.id} id={r.id} className={`is-${status}`}>
+                    <td className="is-center admin-table-no">{index + 1}</td>
+                    <td><b className="admin-table-id">{r.id}</b></td>
+                    <td><span className={`request-kind is-${r.kind}`}>{r.kind === "order" ? "Order" : "Enquiry"}</span></td>
+                    <td className="admin-table-muted">{new Date(r.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}</td>
+                    <td>
+                      <div className="admin-table-customer">
+                        <b>{r.name}</b>
+                        {r.phone && <a href={`tel:${r.phone}`}>{r.phone}</a>}
+                        {r.email && <a href={`mailto:${r.email}`}>{r.email}</a>}
+                      </div>
+                    </td>
+                    <td className="admin-table-details">
+                      {r.subject && <b>{r.subject}</b>}
+                      {r.message && <p>{r.message}</p>}
+                      {r.items && (
+                        <ul>
+                          {r.items.map((item) => <li key={item.id}>{item.name} ({item.id.toUpperCase()}) × {item.quantity} = ₹{(item.price * item.quantity).toLocaleString("en-IN")}</li>)}
+                        </ul>
+                      )}
+                    </td>
+                    <td className="admin-table-price">{r.total ? <b>₹{r.total.toLocaleString("en-IN")}</b> : <span className="admin-table-muted">—</span>}</td>
+                    <td>
+                      <form action={updateRequestStatusAction}>
+                        <input type="hidden" name="id" value={r.id} />
+                        <input type="hidden" name="returnFilter" value={filter} />
+                        <StatusSelect value={status} statuses={REQUEST_STATUSES} />
+                      </form>
+                    </td>
+                    <td className="is-right">
+                      <form action={deleteRequestAction}>
+                        <input type="hidden" name="id" value={r.id} />
+                        <input type="hidden" name="returnFilter" value={filter} />
+                        <ConfirmSubmit className="admin-action is-delete" label="Delete" message={`Are you sure you want to delete ${r.id}?`} />
+                      </form>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      ) : <p className="admin-empty">No {filter === "order" ? "orders" : filter === "enquiry" ? "enquiries" : "orders or enquiries"} yet.</p>}
     </section>
   );
 }

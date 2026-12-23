@@ -93,27 +93,31 @@ export default async function AdminPage({
           <h2>Recent orders</h2>
           <a className="inline-link" href="/admin/requests?filter=order">See all orders</a>
         </div>
-        <div className="admin-list">
-          {recentOrders.length ? recentOrders.map((order) => {
-            const status = order.status ?? "new";
-            const pieces = order.items?.reduce((sum, item) => sum + item.quantity, 0) ?? 0;
-            return (
-              <a className="admin-order" key={order.id} href={`/admin/requests?filter=order#${order.id}`}>
-                <span>
-                  <b>{order.name}</b>
-                  <small>
-                    {order.id} · {pieces} {pieces === 1 ? "item" : "items"} ·{" "}
-                    {new Date(order.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}
-                  </small>
-                </span>
-                <span>
-                  <b>₹{(order.total ?? 0).toLocaleString("en-IN")}</b>
-                  <em className={`order-status is-${status}`}>{statusLabels[status]}</em>
-                </span>
-              </a>
-            );
-          }) : <p className="admin-empty">No orders yet. New orders will show here.</p>}
-        </div>
+        {recentOrders.length ? (
+          <div className="admin-table-wrap is-compact">
+            <table className="admin-table">
+              <thead><tr><th className="is-center">S.No</th><th>Order ID</th><th>Customer</th><th>Items</th><th>Date</th><th>Total</th><th>Status</th><th className="is-right">Actions</th></tr></thead>
+              <tbody>
+                {recentOrders.map((order, index) => {
+                  const status = order.status ?? "new";
+                  const pieces = order.items?.reduce((sum, item) => sum + item.quantity, 0) ?? 0;
+                  return (
+                    <tr key={order.id}>
+                      <td className="is-center admin-table-no">{index + 1}</td>
+                      <td><b className="admin-table-id">{order.id}</b></td>
+                      <td><b>{order.name}</b></td>
+                      <td className="admin-table-muted">{pieces} {pieces === 1 ? "item" : "items"}</td>
+                      <td className="admin-table-muted">{new Date(order.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}</td>
+                      <td className="admin-table-price"><b>₹{(order.total ?? 0).toLocaleString("en-IN")}</b></td>
+                      <td><em className={`order-status is-${status}`}>{statusLabels[status]}</em></td>
+                      <td className="is-right"><a className="admin-action" href={`/admin/requests?filter=order#${order.id}`}>View</a></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : <p className="admin-empty">No orders yet. New orders will show here.</p>}
       </div>
 
       <div className="admin-card" id="trending">
