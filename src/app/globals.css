@@ -1584,3 +1584,20 @@ img, svg, video { max-width: 100%; }
 .header-action { color: #6b1033; }
 .header-action:hover { color: #e91e63; }
 .count-badge { background: #e91e63; }
+
+/* Top two bars: dark pink with white text */
+.announcement { background: linear-gradient(90deg, #880e4f, #ad1457 50%, #880e4f); color: #fff; font-weight: 600; border-bottom: 0; }
+.announcement span { color: #ffd54f; }
+.announcement::after { background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .18) 50%, transparent 70%); }
+@media (min-width: 681px) {
+  .main-nav { border: 0; background: linear-gradient(90deg, #880e4f, #ad1457 50%, #880e4f); }
+  .nav-inner a, .nav-inner .nav-top { color: #fff; font-weight: 600; }
+  .nav-inner .nav-top:hover, .nav-inner .nav-top.is-active, .nav-item.has-mega:hover > .nav-top { color: #ffd54f; }
+  .nav-inner .nav-top::after { background: #ffd54f; }
+  .nav-icon, .nav-top:hover .nav-icon { color: #fff; opacity: .9; }
+  .nav-item + .nav-item::before { background: rgba(255, 255, 255, .3); }
+  .nav-inner .nav-enquiry { background: #fff; color: #ad1457; box-shadow: 0 4px 12px rgba(0, 0, 0, .18); }
+  .nav-inner .nav-enquiry:hover { background: #ffd54f; color: #880e4f; }
+  .mega-menu a { color: #5a4a4e; }
+}
+.site-header::after { display: none; }
