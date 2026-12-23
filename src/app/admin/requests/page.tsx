@@ -5,6 +5,7 @@ import { getRequests, REQUEST_STATUSES } from "@/lib/requestStore";
 import AdminToast from "@/components/admin/AdminToast";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
 import RowMenu from "@/components/admin/RowMenu";
+import AdminPagination, { readPaging } from "@/components/admin/AdminPagination";
 import StatusSelect from "@/components/admin/StatusSelect";
 import { deleteRequestAction, logout, updateRequestStatusAction } from "../actions";
 
@@ -19,14 +20,17 @@ const filters = [
 export default async function RequestsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ filter?: string; saved?: string; deleted?: string; error?: string }>;
+  searchParams: Promise<{ filter?: string; per?: string; page?: string; saved?: string; deleted?: string; error?: string }>;
 }) {
   if (!(await isAdmin())) redirect("/admin/login");
-  const { filter = "", saved, deleted, error } = await searchParams;
+  const { filter = "", per, page, saved, deleted, error } = await searchParams;
   const renderId = crypto.randomUUID();
   const all = await getRequests();
   const requests = filter === "order" || filter === "enquiry" ? all.filter((r) => r.kind === filter) : all;
   const count = (kind?: string) => (kind ? all.filter((r) => r.kind === kind).length : all.length);
+  const paging = readPaging(requests.length, per, page);
+  const pageRows = requests.slice(paging.start, paging.start + paging.perPage);
+  const filterParams = new URLSearchParams(filter ? { filter } : {});
   const newCount = all.filter((r) => (r.status ?? "new") === "new").length;
 
   return (
@@ -61,11 +65,11 @@ export default async function RequestsPage({
           <table className="admin-table admin-request-table">
             <thead><tr><th className="is-center">S.No</th><th>ID</th><th>Type</th><th>Date</th><th>Customer</th><th>Details</th><th>Total</th><th>Status</th><th className="is-right">Actions</th></tr></thead>
             <tbody>
-              {requests.map((r, index) => {
+              {pageRows.map((r, index) => {
                 const status = r.status ?? "new";
                 return (
                   <tr key={r.id} id={r.id} className={`is-${status}`}>
-                    <td className="is-center admin-table-no">{index + 1}</td>
+                    <td className="is-center admin-table-no">{paging.start + index + 1}</td>
                     <td><b className="admin-table-id">{r.id}</b></td>
                     <td><span className={`request-kind is-${r.kind}`}>{r.kind === "order" ? "Order" : "Enquiry"}</span></td>
                     <td className="admin-table-muted">{new Date(r.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}</td>
@@ -108,6 +112,9 @@ export default async function RequestsPage({
             </tbody>
           </table>
         </div>
+      ) : null}
+      {requests.length > 0 ? (
+        <AdminPagination basePath="/admin/requests" params={filterParams} total={requests.length} perPage={paging.perPage} current={paging.current} pages={paging.pages} />
       ) : <p className="admin-empty">No {filter === "order" ? "orders" : filter === "enquiry" ? "enquiries" : "orders or enquiries"} yet.</p>}
     </section>
   );

@@ -6,6 +6,7 @@ import { getProducts } from "@/lib/productStore";
 import ImageField from "@/components/forms/ImageField";
 import ConfirmSubmit from "@/components/admin/ConfirmSubmit";
 import RowMenu from "@/components/admin/RowMenu";
+import AdminPagination, { DEFAULT_PAGE_SIZE, readPaging } from "@/components/admin/AdminPagination";
 import AdminToast from "@/components/admin/AdminToast";
 import { homeProductIds, lastChanged, recentlyUpdated } from "@/lib/homeProducts";
 import { statusLabels } from "@/data/orderStatus";
@@ -18,10 +19,10 @@ export const metadata: Metadata = { title: "Manage products", robots: { index: f
 export default async function AdminPage({
   searchParams,
 }: {
-  searchParams: Promise<{ edit?: string; category?: string; q?: string | string[]; error?: string; saved?: string; deleted?: string }>;
+  searchParams: Promise<{ edit?: string; category?: string; q?: string | string[]; per?: string; page?: string; error?: string; saved?: string; deleted?: string }>;
 }) {
   if (!(await isAdmin())) redirect("/admin/login");
-  const { edit, category = "all", q, error, saved, deleted } = await searchParams;
+  const { edit, category = "all", q, per, page, error, saved, deleted } = await searchParams;
   const query = typeof q === "string" ? q.trim() : "";
   // New on every request, so each save/delete shows a fresh popup even if the message is the same as last time.
   const renderId = crypto.randomUUID();
@@ -48,9 +49,15 @@ export default async function AdminPage({
       categoryName.toLowerCase().includes(normalizedQuery);
     return matchesCategory && matchesQuery;
   });
-  const listParams = new URLSearchParams();
-  if (category !== "all") listParams.set("category", category);
-  if (query) listParams.set("q", query);
+  const filterParams = new URLSearchParams();
+  if (category !== "all") filterParams.set("category", category);
+  if (query) filterParams.set("q", query);
+  const paging = readPaging(visible.length, per, page);
+  const pageRows = visible.slice(paging.start, paging.start + paging.perPage);
+  // Keeps search, category, page and page size when opening Edit and pressing Cancel.
+  const listParams = new URLSearchParams(filterParams);
+  if (paging.perPage !== DEFAULT_PAGE_SIZE) listParams.set("per", String(paging.perPage));
+  if (paging.current > 1) listParams.set("page", String(paging.current));
 
   return (
     <section className="section shell admin-page">
@@ -297,13 +304,13 @@ export default async function AdminPage({
             <tr><th className="is-center">S.No</th><th>Image</th><th>Product</th><th>Category</th><th>Price</th><th>Material</th><th>Status</th><th>Updated</th><th className="is-right">Actions</th></tr>
           </thead>
           <tbody>
-            {visible.length ? visible.map((product, index) => {
+            {pageRows.length ? pageRows.map((product, index) => {
               const editParams = new URLSearchParams(listParams);
               editParams.set("edit", product.id);
               const changed = lastChanged(product);
               return (
                 <tr key={product.id}>
-<td className="is-center admin-table-no">{index + 1}</td>
+<td className="is-center admin-table-no">{paging.start + index + 1}</td>
                     <td><div className="admin-thumb small admin-table-img" style={{ backgroundImage: `url("${product.image}")` }} role="img" aria-label={product.name} /></td>
                     <td><div className="admin-table-product"><div><b>{product.name}</b><small>{product.id}</small></div></div></td>
                   <td><span className="admin-chip">{categories.find((item) => item.slug === product.category)?.name ?? product.category}</span></td>
@@ -348,6 +355,7 @@ export default async function AdminPage({
           </tbody>
         </table>
       </div>
+      {visible.length > 0 && <AdminPagination basePath="/admin" params={filterParams} total={visible.length} perPage={paging.perPage} current={paging.current} pages={paging.pages} anchor="#products" />}
     </section>
   );
 }
