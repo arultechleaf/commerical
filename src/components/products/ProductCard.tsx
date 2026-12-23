@@ -11,7 +11,9 @@ import { isNewArrival } from "@/lib/isNew";
 import { categories } from "@/data/categories";
 import { toggleWishlist } from "@/redux/slices/wishlistSlice";
 
-export default function ProductCard({ product }: { product: Product }) {
+// showTrending: also show the Trending pill on products the admin has not marked (used for "Recently updated").
+export default function ProductCard({ product, showTrending = false }: { product: Product; showTrending?: boolean }) {
+  const trending = showTrending || Boolean(product.trending);
   const dispatch = useAppDispatch();
   const saved = useAppSelector((state) => state.wishlist.includes(product.id));
   // Touch screens have no hover: a first tap or a finger sliding over the photo shows
@@ -54,9 +56,9 @@ export default function ProductCard({ product }: { product: Product }) {
           onClick={handlePhotoClick}
         />
         <div className="card-tags">
-          {product.trending && <span className="card-tag is-trending"><i aria-hidden="true" />Trending</span>}
+          {trending && <span className="card-tag is-trending"><i aria-hidden="true" />Trending</span>}
           {discount > 0 && <span className="card-tag is-sale">-{discount}%</span>}
-          {!product.trending && !discount && isNewArrival(product) && <span className="card-tag"><i aria-hidden="true" />Just arrived</span>}
+          {!trending && !discount && isNewArrival(product) && <span className="card-tag"><i aria-hidden="true" />Just arrived</span>}
         </div>
         <div className="product-actions">
           <button

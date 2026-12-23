@@ -127,7 +127,7 @@ export default async function Home() {
             <div><span className="eyebrow">Fresh from our corner</span><h2>Recently updated</h2><p className="section-subtitle">The latest pieces we have added or refreshed.</p></div>
             <Link href="/shop" className="inline-link">See everything <ArrowRight size={15} /></Link>
           </div>
-          <ProductSwipe label="recently updated products">{recent.map((product) => <ProductCard key={product.id} product={product} />)}</ProductSwipe>
+          <ProductSwipe label="recently updated products">{recent.map((product) => <ProductCard key={product.id} product={product} showTrending />)}</ProductSwipe>
         </section>
       )}
 
