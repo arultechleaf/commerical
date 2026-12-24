@@ -1918,3 +1918,17 @@ img, svg, video { max-width: 100%; }
 .upi-card { position: relative; }
 .upi-cancel { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; padding: 0; min-height: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: #f4f1f3; color: var(--muted); cursor: pointer; box-shadow: none; }
 .upi-cancel:hover { background: #fde2e8; color: var(--rose); }
+
+/* Booking panel on phones: full width, tidy rows */
+.bk-ideas { scroll-padding-inline: 14px; }
+@media (max-width: 600px) {
+  .bk-panel { width: 100%; max-height: 94vh; }
+  .bk-form { padding: 12px; gap: 10px; }
+  .bk-item { grid-template-columns: 72px minmax(0, 1fr) auto; gap: 12px; padding: 12px; }
+  .bk-photo { width: 72px; height: 72px; }
+  .bk-item-copy strong { font-size: 14px; }
+  .bk-idea { flex-basis: 108px; }
+  .bk-idea-photo { width: 108px; height: 108px; }
+  .upi-card { padding: 20px 16px; }
+  .upi-qr img, .upi-qr-wait { width: 200px; height: 200px; }
+}
