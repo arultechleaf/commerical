@@ -21,8 +21,12 @@ const cartSlice = createSlice({
     clearCart() {
       return [];
     },
+    // Restores the bag saved in the browser.
+    setCart(_state, action: PayloadAction<CartLine[]>) {
+      return action.payload;
+    },
   },
 });
 
-export const { addToCart, removeFromCart, setQuantity, clearCart } = cartSlice.actions;
+export const { addToCart, removeFromCart, setQuantity, clearCart, setCart } = cartSlice.actions;
 export default cartSlice.reducer;

@@ -1737,7 +1737,7 @@ img, svg, video { max-width: 100%; }
 }
 
 /* ===== Bag drawer (opens from the header, no page change) ===== */
-.header-action-button { border: 0; background: none; cursor: pointer; font: inherit; }
+.header-action-button { border: 0; background: none; cursor: pointer; font-family: inherit; padding: 0; }
 .bag-drawer { width: min(520px, 100%); }
 .bk-top h2 small { font-size: 14px; color: var(--muted); font-weight: 500; }
 .bag-loading { padding: 40px 20px; text-align: center; color: var(--muted); }
@@ -1779,4 +1779,51 @@ img, svg, video { max-width: 100%; }
 @media (max-width: 600px) {
   .bag-drawer .mk-qty button { width: 24px; height: 26px; }
   .bag-drawer .mk-qty span { min-width: 24px; line-height: 26px; font-size: 13px; }
+}
+
+/* ===== Pick many: added state on buttons ===== */
+.card-add-button.is-added { background: var(--rose); border-color: var(--rose); color: #fff; }
+.card-add-button .card-add-remove { display: none; }
+.card-add-button.is-added:hover { background: #fff; color: var(--rose); }
+.card-add-button.is-added:hover .card-add-done { display: none; }
+.card-add-button.is-added:hover .card-add-remove { display: inline; }
+.add-to-cart-button.is-added { background: var(--rose); color: #fff; }
+.button.is-added { background: #fff; color: var(--rose); border: 1.5px solid var(--rose); }
+
+/* ===== Side bag (my picks) ===== */
+.bag-dock { position: fixed; right: 18px; bottom: 18px; z-index: 90; width: 300px; background: #fff; border-radius: 12px; box-shadow: 0 10px 34px rgba(60, 20, 40, .22); overflow: hidden; display: flex; flex-direction: column; animation: bkSlide .25s ease; }
+.bag-dock-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 0; background: #fff; cursor: pointer; text-align: left; color: var(--ink); border-bottom: 1px solid #f0e8eb; }
+.bag-dock-icon { position: relative; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: #fce4ec; color: var(--rose); flex: none; }
+.bag-dock-icon b { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--rose); color: #fff; font: 700 11px/18px var(--sans); text-align: center; }
+.bag-dock-title { flex: 1; display: grid; font: 600 15px var(--sans); }
+.bag-dock-title small { font: 500 12px var(--sans); color: var(--muted); }
+.bag-dock-list { list-style: none; margin: 0; padding: 6px 0; max-height: min(320px, 45vh); overflow-y: auto; }
+.bag-dock-list li { display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: center; padding: 8px 14px; }
+.bag-dock-list li + li { border-top: 1px solid #f6eff2; }
+.bag-dock-photo { width: 52px; height: 52px; border-radius: 6px; background: #faf5f7 center / cover no-repeat; border: 1px solid #f0e8eb; }
+.bag-dock-copy { display: grid; gap: 3px; min-width: 0; justify-items: start; }
+.bag-dock-name { font: 500 13px var(--sans); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.bag-dock-copy strong { font: 700 13px var(--sans); color: var(--ink); }
+.bag-dock-qty { display: inline-flex; align-items: center; border: 1px solid #e2d6db; border-radius: 999px; overflow: hidden; }
+.bag-dock-qty button { width: 22px; height: 22px; padding: 0; min-height: 0; display: grid; place-items: center; border: 0; background: #fff; color: var(--ink); cursor: pointer; box-shadow: none; }
+.bag-dock-qty button:disabled { color: #ccc; cursor: default; }
+.bag-dock-qty span { min-width: 22px; text-align: center; font: 600 12px/22px var(--sans); border-inline: 1px solid #e2d6db; }
+.bag-dock-remove { width: 28px; height: 28px; padding: 0; min-height: 0; border: 0; border-radius: 50%; background: #f6eff2; color: var(--muted); display: grid; place-items: center; cursor: pointer; box-shadow: none; }
+.bag-dock-remove:hover { background: #fde2e8; color: var(--rose); }
+.bag-dock-book { margin: 10px 14px 14px; padding: 12px; border: 0; border-radius: 8px; background: var(--rose); color: #fff; font: 700 14px var(--sans); cursor: pointer; }
+.bag-dock-book:hover { background: var(--rose-dark); }
+@media (max-width: 600px) {
+  .bag-dock { left: 10px; right: 10px; bottom: 10px; width: auto; }
+}
+/* keep the side bag above the chat helper in the corner */
+.bag-dock { bottom: 200px; max-height: calc(100vh - 230px); }
+.bag-dock-list { flex: 1; max-height: none; min-height: 0; }
+@media (max-width: 600px) { .bag-dock { bottom: 10px; max-height: 70vh; } }
+@media (max-width: 600px) {
+  .bag-dock { z-index: 85; }
+  .bag-dock:not(.is-open) { flex-direction: row; align-items: center; }
+  .bag-dock:not(.is-open) .bag-dock-head { border-bottom: 0; flex: 1; min-width: 0; padding: 10px 12px; }
+  .bag-dock:not(.is-open) .bag-dock-head > svg { display: none; }
+  .bag-dock:not(.is-open) .bag-dock-book { margin: 0 10px 0 0; padding: 11px 14px; white-space: nowrap; }
+  .bag-dock.is-open .bag-dock-list { max-height: 40vh; }
 }

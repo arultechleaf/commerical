@@ -9,6 +9,7 @@ import { useAppSelector } from "@/redux/hooks";
 import { closeBag, closeMobileMenu, openBag, toggleMobileMenu } from "@/redux/slices/uiSlice";
 import { useAppDispatch } from "@/redux/hooks";
 import BagDrawer from "@/components/cart/BagDrawer";
+import BagDock from "@/components/cart/BagDock";
 
 type MenuType = { label: string; href: string; Icon: typeof Gem };
 type MenuList = { title: string; items: { label: string; href: string; tag?: string }[] };
@@ -153,6 +154,7 @@ export default function Header() {
               {cartCount > 0 && <span className="count-badge">{cartCount}</span>}
             </button>
             {bagOpen && <BagDrawer onClose={hideBag} />}
+            <BagDock />
             <Link href="/admin/login" className="header-action" aria-label="Admin login">
               <span className="action-icon"><User size={20} /></span>
               <span className="action-label">Login</span>

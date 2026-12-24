@@ -6,8 +6,7 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import type { Product } from "@/types/product";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import ProductImage from "./ProductImage";
-import { addToCart } from "@/redux/slices/cartSlice";
-import { openBag } from "@/redux/slices/uiSlice";
+import { addToCart, removeFromCart } from "@/redux/slices/cartSlice";
 import { isNewArrival } from "@/lib/isNew";
 import { categories } from "@/data/categories";
 import { toggleWishlist } from "@/redux/slices/wishlistSlice";
@@ -17,6 +16,8 @@ export default function ProductCard({ product, showTrending = false }: { product
   const trending = showTrending || Boolean(product.trending);
   const dispatch = useAppDispatch();
   const saved = useAppSelector((state) => state.wishlist.includes(product.id));
+  const inBag = useAppSelector((state) => state.cart.some((line) => line.productId === product.id));
+  const toggleBag = () => dispatch(inBag ? removeFromCart(product.id) : addToCart(product.id));
   // Touch screens have no hover: a first tap or a finger sliding over the photo shows
   // the cart and heart buttons, the next tap opens the product. A tap outside the card hides them again.
   const card = useRef<HTMLElement>(null);
@@ -63,9 +64,10 @@ export default function ProductCard({ product, showTrending = false }: { product
         </div>
         <div className="product-actions">
           <button
-            className="add-to-cart-button"
-            aria-label={`Add ${product.name} to cart`}
-            onClick={() => { dispatch(addToCart(product.id)); dispatch(openBag()); }}
+            className={`add-to-cart-button${inBag ? " is-added" : ""}`}
+            aria-label={inBag ? `Remove ${product.name} from bag` : `Add ${product.name} to bag`}
+            aria-pressed={inBag}
+            onClick={toggleBag}
           >
             <ShoppingCart size={24} strokeWidth={2.2} />
           </button>
@@ -85,8 +87,8 @@ export default function ProductCard({ product, showTrending = false }: { product
           {product.compareAtPrice && <del>₹{product.compareAtPrice.toLocaleString("en-IN")}</del>}
           <strong>₹{product.price.toLocaleString("en-IN")}</strong>
         </div>
-        <button className="card-add-button" onClick={() => { dispatch(addToCart(product.id)); dispatch(openBag()); }}>
-          Add to bag
+        <button className={`card-add-button${inBag ? " is-added" : ""}`} onClick={toggleBag} aria-pressed={inBag}>
+          {inBag ? <><span className="card-add-done">✓ Added</span><span className="card-add-remove">Remove</span></> : "Add to bag"}
         </button>
       </div>
     </article>
