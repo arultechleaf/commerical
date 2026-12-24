@@ -45,7 +45,6 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
               <div><HeartHandshake size={18} /><span><b>Picked with care</b><small>Questions? Send us an enquiry anytime.</small></span></div>
               <div><Check size={18} /><span><b>Need more details?</b><small><Link href="/enquiry">Ask us about this piece ↗</Link></small></span></div>
             </div>
-            <p className="no-checkout-note">Online payments and order placement are not available on this demo storefront.</p>
           </div>
         </div>
       </section>
