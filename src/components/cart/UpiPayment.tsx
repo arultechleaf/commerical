@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
-import { Copy, ShieldCheck, Smartphone } from "lucide-react";
+import { Copy, ShieldCheck, Smartphone, X } from "lucide-react";
 import WhatsAppIcon from "@/components/icons/WhatsAppIcon";
 import { storeInfo } from "@/data/storeInfo";
 
@@ -25,6 +25,7 @@ export default function UpiPayment({ id, total, onPaid, onBack }: Props) {
 
   return (
     <div className="upi-card">
+      <button type="button" className="upi-cancel" onClick={onBack} aria-label="Cancel payment" title="Cancel"><X size={18} /></button>
       <span className="upi-step">Step 3 of 3 · Payment</span>
       <h2>Scan &amp; pay</h2>
       <p className="upi-amount">₹{total.toLocaleString("en-IN")}</p>
@@ -47,7 +48,6 @@ export default function UpiPayment({ id, total, onPaid, onBack }: Props) {
         <WhatsAppIcon /> I have paid · Confirm on WhatsApp
       </button>
       <p className="upi-safe"><ShieldCheck size={14} /> We check your payment and confirm the order on WhatsApp.</p>
-      <button type="button" className="bk-link" onClick={onBack}>← Back to details</button>
     </div>
   );
 }

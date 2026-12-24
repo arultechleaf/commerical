@@ -1915,3 +1915,6 @@ img, svg, video { max-width: 100%; }
 .pay-chip.is-unpaid { background: #f3eef0; color: #8a7a7f; }
 .pay-chip.is-claimed { background: #fff4d6; color: #9a6a00; }
 .pay-chip.is-verified { background: #e3f4ea; color: #11834a; }
+.upi-card { position: relative; }
+.upi-cancel { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; padding: 0; min-height: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: #f4f1f3; color: var(--muted); cursor: pointer; box-shadow: none; }
+.upi-cancel:hover { background: #fde2e8; color: var(--rose); }
