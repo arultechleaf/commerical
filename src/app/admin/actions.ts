@@ -8,7 +8,7 @@ import { deleteProduct, getProduct, removeUpload, saveProduct, saveUpload, setTr
 import { getSlides, saveSlides, SLIDE_COUNT } from "@/lib/marqueeStore";
 import { getCategoryImages, HERO_KEY, saveCategoryImages } from "@/lib/categoryImageStore";
 import type { CategorySlug } from "@/types/product";
-import { deleteRequest, REQUEST_STATUSES, updateRequestStatus, type RequestStatus } from "@/lib/requestStore";
+import { deleteRequest, REQUEST_STATUSES, setPaymentVerified, updateRequestStatus, type RequestStatus } from "@/lib/requestStore";
 
 function getAdminReturnParams(formData: FormData) {
   const params = new URLSearchParams();
@@ -226,6 +226,16 @@ export async function updateRequestStatusAction(formData: FormData) {
     catch (error) { failure = error instanceof Error ? error.message : "Could not update the status."; }
   }
   requestsBack(failure ? { error: failure } : { saved: id }, formData);
+}
+
+export async function setPaymentVerifiedAction(formData: FormData) {
+  if (!(await isAdmin())) redirect("/admin/login");
+  const id = String(formData.get("id") ?? "");
+  const verified = formData.get("verified") === "1";
+  let failure: string | undefined;
+  try { await setPaymentVerified(id, verified); }
+  catch (error) { failure = error instanceof Error ? error.message : "Could not update the payment."; }
+  requestsBack(failure ? { error: failure } : { saved: `${id} payment` }, formData);
 }
 
 export async function deleteRequestAction(formData: FormData) {

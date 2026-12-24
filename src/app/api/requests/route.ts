@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getProducts } from "@/lib/productStore";
-import { saveRequest } from "@/lib/requestStore";
+import { claimPayment, saveRequest } from "@/lib/requestStore";
 
 const clean = (value: unknown, max: number) => (typeof value === "string" ? value.trim().slice(0, max) : "");
 
@@ -29,7 +29,7 @@ export async function POST(request: Request) {
     });
     if (!items.length) return NextResponse.json({ error: "Your bag is empty." }, { status: 400 });
     const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-    const result = await saveRequest({ kind: "order", name, phone, message: clean(body.message, 500), items, total });
+    const result = await saveRequest({ kind: "order", name, phone, message: clean(body.message, 500), items, total, payment: { status: "unpaid", method: "upi" } });
     return NextResponse.json({ ...result, total, items });
   }
 
@@ -38,4 +38,20 @@ export async function POST(request: Request) {
   if (!email || !message) return NextResponse.json({ error: "Please fill in your email and message." }, { status: 400 });
   const result = await saveRequest({ kind: "enquiry", name, phone, email, subject: clean(body.subject, 120), message });
   return NextResponse.json(result);
+}
+
+// The customer pressed "I have paid" on the UPI step.
+export async function PATCH(request: Request) {
+  let body: Record<string, unknown>;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  }
+  try {
+    const payment = await claimPayment(clean(body.id, 40), clean(body.phone, 30), clean(body.utr, 40).replace(/[^\w-]/g, ""));
+    return NextResponse.json({ payment });
+  } catch (error) {
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Could not save the payment." }, { status: 404 });
+  }
 }

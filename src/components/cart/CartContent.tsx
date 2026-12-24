@@ -6,7 +6,7 @@ import { FormEvent, useState } from "react";
 import WhatsAppIcon from "@/components/icons/WhatsAppIcon";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import UpiPayment from "./UpiPayment";
-import { bookingWhatsApp, openWhatsApp, type PendingBooking } from "@/lib/bookingMessage";
+import { bookingWhatsApp, openWhatsApp, reportPayment, type PendingBooking } from "@/lib/bookingMessage";
 import OrderConfirmed from "./OrderConfirmed";
 import { closeBag } from "@/redux/slices/uiSlice";
 import type { Product } from "@/types/product";
@@ -66,6 +66,7 @@ export default function CartContent({ products }: { products: Product[] }) {
     if (!pending) return;
     const whatsapp = bookingWhatsApp(pending, reference);
     openWhatsApp(whatsapp);
+    reportPayment(pending, reference);
     const bookedPieces = pending.items.reduce((sum, item) => sum + item.quantity, 0);
     setPlaced({ id: pending.id, total: pending.total, whatsapp, products: pending.items.length, pieces: bookedPieces });
     for (const item of pending.items) dispatch(removeFromCart(item.id));

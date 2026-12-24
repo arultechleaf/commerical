@@ -1907,3 +1907,11 @@ img, svg, video { max-width: 100%; }
 .oc-check::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 3px solid #11834a; animation: ocRing 1.2s ease-out .3s both; }
 @keyframes ocRing { from { transform: scale(.7); opacity: .8; } to { transform: scale(1.6); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .oc-confetti, .oc-burst, .oc-check::after { display: none; } .oc-check, .oc-card { animation: none; } }
+
+/* ===== Admin: payment column ===== */
+.pay-cell { display: grid; gap: 3px; justify-items: start; }
+.pay-cell small { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.pay-chip { display: inline-block; padding: 3px 9px; border-radius: 999px; font: 600 11.5px var(--sans); white-space: nowrap; }
+.pay-chip.is-unpaid { background: #f3eef0; color: #8a7a7f; }
+.pay-chip.is-claimed { background: #fff4d6; color: #9a6a00; }
+.pay-chip.is-verified { background: #e3f4ea; color: #11834a; }

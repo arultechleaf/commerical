@@ -18,7 +18,37 @@ export type RequestRecord = {
   items?: { id: string; name: string; price: number; quantity: number }[];
   total?: number;
   status?: RequestStatus;
+  payment?: Payment;
 };
+
+// UPI payment for an order. "claimed": the customer pressed "I have paid"; "verified": the admin checked the money arrived.
+export type PaymentStatus = "unpaid" | "claimed" | "verified";
+export type Payment = { status: PaymentStatus; method: "upi"; utr?: string; claimedAt?: number; verifiedAt?: number };
+
+// Customer side: marks the order as paid. The phone number must match the order's, so others cannot change it.
+export async function claimPayment(id: string, phone: string, utr: string) {
+  const all = await getRequests();
+  const record = all.find((item) => item.id === id && item.kind === "order");
+  const digits = (value?: string) => (value ?? "").replace(/\D/g, "").slice(-10);
+  if (!record || digits(record.phone) !== digits(phone)) throw new Error("Booking not found.");
+  if (record.payment?.status === "verified") return record.payment;
+  record.payment = { status: "claimed", method: "upi", utr: utr || undefined, claimedAt: Date.now() };
+  await writeRequests(all);
+  return record.payment;
+}
+
+// Admin side: payment checked in the UPI app (or undone).
+export async function setPaymentVerified(id: string, verified: boolean) {
+  const all = await getRequests();
+  const record = all.find((item) => item.id === id && item.kind === "order");
+  if (!record) throw new Error(`No order ${id}.`);
+  const current = record.payment ?? { status: "unpaid", method: "upi" };
+  record.payment = verified
+    ? { ...current, status: "verified", verifiedAt: Date.now() }
+    : { ...current, status: current.claimedAt ? "claimed" : "unpaid", verifiedAt: undefined };
+  if (verified && (record.status ?? "new") === "new") record.status = "confirmed";
+  await writeRequests(all);
+}
 
 export const REQUEST_STATUSES = ["new", "confirmed", "shipped", "done", "cancelled"] as const;
 export type RequestStatus = (typeof REQUEST_STATUSES)[number];

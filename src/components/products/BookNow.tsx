@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { Minus, Plus, X } from "lucide-react";
 import WhatsAppIcon from "@/components/icons/WhatsAppIcon";
 import UpiPayment from "@/components/cart/UpiPayment";
-import { bookingWhatsApp, openWhatsApp, type PendingBooking } from "@/lib/bookingMessage";
+import { bookingWhatsApp, openWhatsApp, reportPayment, type PendingBooking } from "@/lib/bookingMessage";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { removeFromCart } from "@/redux/slices/cartSlice";
 import type { Product } from "@/types/product";
@@ -91,6 +91,7 @@ export default function BookNow({ product }: { product: Product }) {
     if (!pending) return;
     const whatsapp = bookingWhatsApp(pending, reference);
     openWhatsApp(whatsapp);
+    reportPayment(pending, reference);
     const bookedPieces = pending.items.reduce((sum, item) => sum + item.quantity, 0);
     setPlaced({ id: pending.id, total: pending.total, whatsapp, products: pending.items.length, pieces: bookedPieces });
     for (const item of pending.items) dispatch(removeFromCart(item.id));

@@ -24,6 +24,19 @@ export function bookingWhatsApp(booking: PendingBooking, reference: string) {
 }
 
 export function openWhatsApp(url: string) {
-  const tab = window.open(url, "_blank", "noopener");
-  if (!tab) window.location.assign(url);
+  // No "noopener" flag here: with it the browser returns null even when the tab opens,
+  // and the shop page would also leave for WhatsApp.
+  const tab = window.open(url, "_blank");
+  if (tab) tab.opener = null;
+  else window.location.assign(url);
+}
+
+// Records "I have paid" on the booking so it shows in admin (keepalive: still sent if the page closes).
+export function reportPayment(booking: PendingBooking, reference: string) {
+  fetch("/api/requests", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: booking.id, phone: booking.phone, utr: reference }),
+    keepalive: true,
+  }).catch(() => {});
 }
