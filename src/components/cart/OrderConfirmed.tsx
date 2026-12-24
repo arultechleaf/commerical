@@ -7,10 +7,10 @@ import { storeInfo } from "@/data/storeInfo";
 const COLORS = ["#c2185b", "#ffd54f", "#11834a", "#42a5f5", "#ff7043", "#ab47bc"];
 const PIECES = Array.from({ length: 36 }, (_, i) => ({ left: (i * 37) % 100, delay: (i % 9) * 0.12, color: COLORS[i % COLORS.length], spin: i % 2 ? 1 : -1, size: 6 + (i % 4) * 2 }));
 
-type Props = { id: string; products: number; pieces: number; total: number; whatsapp: string; onContinue: () => void };
+type Props = { id: string; products: number; pieces: number; total: number; whatsapp: string; paid?: boolean; onContinue: () => void };
 
 // Thank-you card shown after a booking is sent on WhatsApp.
-export default function OrderConfirmed({ id, products, pieces, total, whatsapp, onContinue }: Props) {
+export default function OrderConfirmed({ id, products, pieces, total, whatsapp, paid = true, onContinue }: Props) {
   return (
     <div className="oc-card" role="status">
       <div className="oc-confetti" aria-hidden="true">
@@ -22,10 +22,10 @@ export default function OrderConfirmed({ id, products, pieces, total, whatsapp, 
       <span className="oc-check"><Check size={34} strokeWidth={3} /></span>
       <h2>Booking confirmed!</h2>
       <p className="oc-thanks">Thank you for your order!</p>
-      <p className="oc-note">We’ll check your payment and confirm delivery with you on WhatsApp.</p>
+      <p className="oc-note">{paid ? "We’ll check your payment and confirm delivery with you on WhatsApp." : "Payment pending: we’ll share payment details with you on WhatsApp."}</p>
       <div className="oc-box">
         <div><span>Your picks</span><span>{products} {products === 1 ? "product" : "products"} · {pieces} {pieces === 1 ? "piece" : "pieces"}</span></div>
-        <div className="oc-total"><span>Total</span><strong>₹{total.toLocaleString("en-IN")}</strong></div>
+        <div className="oc-total"><span>{paid ? "Total" : "To pay"}</span><strong>₹{total.toLocaleString("en-IN")}</strong></div>
         <small>Booking no: {id}</small>
       </div>
       <button type="button" className="oc-continue" onClick={onContinue}>Continue shopping</button>

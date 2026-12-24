@@ -24,7 +24,7 @@ export default function BookNow({ product }: { product: Product }) {
   const [placing, setPlacing] = useState(false);
   const [pending, setPending] = useState<PendingBooking | null>(null);
   const [error, setError] = useState("");
-  const [placed, setPlaced] = useState<{ id: string; total: number; whatsapp: string; products: number; pieces: number } | null>(null);
+  const [placed, setPlaced] = useState<{ id: string; total: number; whatsapp: string; products: number; pieces: number; paid: boolean } | null>(null);
 
   const find = (id: string) => catalog.find((item) => item.id === id);
   const chosen = lines.flatMap((line) => { const item = find(line.id); return item ? [{ item, quantity: line.quantity }] : []; });
@@ -87,13 +87,14 @@ export default function BookNow({ product }: { product: Product }) {
   }
 
   // The customer says they paid: send the booking on WhatsApp and celebrate.
-  function paid(reference: string) {
+  // paid = false: "Skip · Pay later"; the booking stays Not paid in admin.
+  function paid(reference: string, isPaid = true) {
     if (!pending) return;
-    const whatsapp = bookingWhatsApp(pending, reference);
+    const whatsapp = bookingWhatsApp(pending, reference, isPaid);
     openWhatsApp(whatsapp);
-    reportPayment(pending, reference);
+    if (isPaid) reportPayment(pending, reference);
     const bookedPieces = pending.items.reduce((sum, item) => sum + item.quantity, 0);
-    setPlaced({ id: pending.id, total: pending.total, whatsapp, products: pending.items.length, pieces: bookedPieces });
+    setPlaced({ id: pending.id, total: pending.total, whatsapp, products: pending.items.length, pieces: bookedPieces, paid: isPaid });
     for (const item of pending.items) dispatch(removeFromCart(item.id));
     setPending(null);
   }
@@ -114,7 +115,7 @@ export default function BookNow({ product }: { product: Product }) {
             {placed ? (
               <OrderConfirmed {...placed} onContinue={close} />
             ) : pending ? (
-              <UpiPayment id={pending.id} total={pending.total} onPaid={paid} onBack={() => setPending(null)} />
+              <UpiPayment id={pending.id} total={pending.total} onPaid={paid} onSkip={() => paid("", false)} onBack={() => setPending(null)} />
             ) : (
               <form className="bk-form" onSubmit={book}>
                 <div className="bk-lines">

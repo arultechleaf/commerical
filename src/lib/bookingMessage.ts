@@ -6,15 +6,17 @@ export type PendingBooking = { id: string; total: number; items: SavedItem[]; na
 const fmt = (value: number) => `₹${value.toLocaleString("en-IN")}`;
 
 // WhatsApp link with the full booking and the payment the customer says they made.
-export function bookingWhatsApp(booking: PendingBooking, reference: string) {
+// paid = false: the customer skipped the payment step and pays later.
+export function bookingWhatsApp(booking: PendingBooking, reference: string, paid = true) {
   const text = [
-    `Hi ${storeInfo.name}! I've booked ${booking.items.length > 1 ? "these" : "this"} and paid by UPI 🛍️`,
+    `Hi ${storeInfo.name}! I've booked ${booking.items.length > 1 ? "these" : "this"}${paid ? " and paid by UPI" : ""} 🛍️`,
     `Booking no: ${booking.id}`,
     "",
     ...booking.items.map((item, index) => `${index + 1}. ${item.name} (${item.id.toUpperCase()}) × ${item.quantity} = ${fmt(item.price * item.quantity)}`),
     "",
-    `Total paid: ${fmt(booking.total)}`,
-    `UPI ref: ${reference || "will share screenshot"}`,
+    ...(paid
+      ? [`Total paid: ${fmt(booking.total)}`, `UPI ref: ${reference || "will share screenshot"}`]
+      : [`Total: ${fmt(booking.total)}`, "Payment: I'll pay later"]),
     "",
     `Name: ${booking.name}`,
     `Phone: ${booking.phone}`,

@@ -31,7 +31,7 @@ export default function CartContent({ products }: { products: Product[] }) {
   const toggle = (id: string) => setSkipped((list) => (list.includes(id) ? list.filter((item) => item !== id) : [...list, id]));
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState("");
-  const [placed, setPlaced] = useState<{ id: string; whatsapp: string; total: number; products: number; pieces: number } | null>(null);
+  const [placed, setPlaced] = useState<{ id: string; whatsapp: string; total: number; products: number; pieces: number; paid: boolean } | null>(null);
 
   const [pending, setPending] = useState<PendingBooking | null>(null);
 
@@ -62,13 +62,14 @@ export default function CartContent({ products }: { products: Product[] }) {
   }
 
   // Step 3: the customer says they paid; send the booking on WhatsApp and celebrate.
-  function paid(reference: string) {
+  // paid = false: "Skip · Pay later"; the booking stays Not paid in admin.
+  function paid(reference: string, isPaid = true) {
     if (!pending) return;
-    const whatsapp = bookingWhatsApp(pending, reference);
+    const whatsapp = bookingWhatsApp(pending, reference, isPaid);
     openWhatsApp(whatsapp);
-    reportPayment(pending, reference);
+    if (isPaid) reportPayment(pending, reference);
     const bookedPieces = pending.items.reduce((sum, item) => sum + item.quantity, 0);
-    setPlaced({ id: pending.id, total: pending.total, whatsapp, products: pending.items.length, pieces: bookedPieces });
+    setPlaced({ id: pending.id, total: pending.total, whatsapp, products: pending.items.length, pieces: bookedPieces, paid: isPaid });
     for (const item of pending.items) dispatch(removeFromCart(item.id));
     setSkipped([]);
     setPending(null);
@@ -81,7 +82,7 @@ export default function CartContent({ products }: { products: Product[] }) {
   }
 
   if (pending) {
-    return <div className="oc-wrap"><UpiPayment id={pending.id} total={pending.total} onPaid={paid} onBack={() => setPending(null)} /></div>;
+    return <div className="oc-wrap"><UpiPayment id={pending.id} total={pending.total} onPaid={paid} onSkip={() => paid("", false)} onBack={() => setPending(null)} /></div>;
   }
 
   if (!lines.length) {

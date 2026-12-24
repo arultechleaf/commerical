@@ -6,10 +6,10 @@ import { Copy, ShieldCheck, Smartphone, X } from "lucide-react";
 import WhatsAppIcon from "@/components/icons/WhatsAppIcon";
 import { storeInfo } from "@/data/storeInfo";
 
-type Props = { id: string; total: number; onPaid: (reference: string) => void; onBack: () => void };
+type Props = { id: string; total: number; onPaid: (reference: string) => void; onSkip: () => void; onBack: () => void };
 
 // Payment step: UPI QR with the exact amount, then the customer confirms they have paid.
-export default function UpiPayment({ id, total, onPaid, onBack }: Props) {
+export default function UpiPayment({ id, total, onPaid, onSkip, onBack }: Props) {
   const upiLink = `upi://pay?${new URLSearchParams({ pa: storeInfo.upiId, pn: storeInfo.upiName, am: total.toFixed(2), cu: "INR", tn: `Mithu booking ${id}` }).toString()}`;
   const [qr, setQr] = useState("");
   const [copied, setCopied] = useState(false);
@@ -47,6 +47,7 @@ export default function UpiPayment({ id, total, onPaid, onBack }: Props) {
       <button type="button" className="bk-submit upi-done" onClick={() => onPaid(reference.trim())}>
         <WhatsAppIcon /> I have paid · Confirm on WhatsApp
       </button>
+      <button type="button" className="upi-skip" onClick={onSkip}>Skip · Pay later</button>
       <p className="upi-safe"><ShieldCheck size={14} /> We check your payment and confirm the order on WhatsApp.</p>
     </div>
   );

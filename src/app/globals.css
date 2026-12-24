@@ -1932,3 +1932,5 @@ img, svg, video { max-width: 100%; }
   .upi-card { padding: 20px 16px; }
   .upi-qr img, .upi-qr-wait { width: 200px; height: 200px; }
 }
+.upi-skip { width: 100%; padding: 11px; border: 1.5px solid #e2d6db; border-radius: 8px; background: #fff; color: var(--ink); font: 600 14px var(--sans); cursor: pointer; }
+.upi-skip:hover { border-color: var(--rose); color: var(--rose); }
