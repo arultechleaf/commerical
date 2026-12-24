@@ -1735,3 +1735,22 @@ img, svg, video { max-width: 100%; }
   .bk-overlay { align-items: flex-end; }
   .bk-panel { height: auto; max-height: 92vh; border-radius: 16px 16px 0 0; }
 }
+
+/* ===== Bag drawer (opens from the header, no page change) ===== */
+.header-action-button { border: 0; background: none; cursor: pointer; font: inherit; }
+.bag-drawer { width: min(520px, 100%); }
+.bk-top h2 small { font-size: 14px; color: var(--muted); font-weight: 500; }
+.bag-loading { padding: 40px 20px; text-align: center; color: var(--muted); }
+.bag-drawer .mk-layout { grid-template-columns: 1fr; gap: 12px; padding: 12px; flex: 1; }
+.bag-drawer .mk-steps, .bag-drawer .mk-head h1, .bag-drawer .mk-link, .bag-drawer .mk-trust { display: none; }
+.bag-drawer .mk-head { padding: 12px 14px; }
+.bag-drawer .mk-side { position: static; }
+.bag-drawer .mk-item { grid-template-columns: auto 80px 1fr; gap: 12px; padding: 14px; }
+.bag-drawer .mk-photo { width: 80px; height: 80px; }
+.bag-drawer .mk-fields { grid-template-columns: 1fr; }
+.bag-drawer .mk-address, .bag-drawer .mk-summary { padding: 14px; }
+.bag-drawer .mk-bar { position: sticky; bottom: -12px; margin: 0 -12px -12px; padding: 12px 14px; gap: 12px; }
+.bag-drawer .mk-bar-total { flex-direction: column; gap: 0; }
+.bag-drawer .mk-book { min-width: 0; flex: 1; padding: 14px 16px; }
+.bag-drawer .empty-state { margin: 14px; background: #fff; border-radius: 8px; padding: 32px 20px; }
+@media (max-width: 600px) { .bag-drawer { max-height: 94vh; } }

@@ -3,11 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { BookHeart, CircleDot, Ear, Gem, Gift, Heart, House, Link2, Menu, Ribbon, Search, ShoppingBag, Sparkles, User, X } from "lucide-react";
-import { FormEvent, useState } from "react";
+import { FormEvent, useCallback, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAppSelector } from "@/redux/hooks";
 import { closeMobileMenu, toggleMobileMenu } from "@/redux/slices/uiSlice";
 import { useAppDispatch } from "@/redux/hooks";
+import BagDrawer from "@/components/cart/BagDrawer";
 
 type MenuType = { label: string; href: string; Icon: typeof Gem };
 type MenuList = { title: string; items: { label: string; href: string; tag?: string }[] };
@@ -87,6 +88,8 @@ export default function Header() {
   const wishlistCount = useAppSelector((state) => state.wishlist.length);
   const menuOpen = useAppSelector((state) => state.ui.mobileMenuOpen);
   const [query, setQuery] = useState("");
+  const [bagOpen, setBagOpen] = useState(false);
+  const closeBag = useCallback(() => setBagOpen(false), []);
 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -132,11 +135,12 @@ export default function Header() {
               <span className="action-label">Wishlist</span>
               {wishlistCount > 0 && <span className="count-badge">{wishlistCount}</span>}
             </Link>
-            <Link href="/cart" className="header-action" aria-label={`Shopping bag, ${cartCount} items`}>
+            <button type="button" onClick={() => setBagOpen(true)} className="header-action header-action-button" aria-label={`Shopping bag, ${cartCount} items`}>
               <span className="action-icon"><ShoppingBag size={20} /></span>
               <span className="action-label">Bag</span>
               {cartCount > 0 && <span className="count-badge">{cartCount}</span>}
-            </Link>
+            </button>
+            {bagOpen && <BagDrawer onClose={closeBag} />}
             <Link href="/admin/login" className="header-action" aria-label="Admin login">
               <span className="action-icon"><User size={20} /></span>
               <span className="action-label">Login</span>
