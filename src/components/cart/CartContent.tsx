@@ -22,6 +22,7 @@ export default function CartContent({ products }: { products: Product[] }) {
   const allChosen = chosen.length === lines.length;
   const pieces = chosen.reduce((total, line) => total + line.quantity, 0);
   const subtotal = chosen.reduce((total, line) => total + line.product.price * line.quantity, 0);
+  const mrp = chosen.reduce((total, line) => total + Math.max(line.product.compareAtPrice ?? 0, line.product.price) * line.quantity, 0);
   const toggle = (id: string) => setSkipped((list) => (list.includes(id) ? list.filter((item) => item !== id) : [...list, id]));
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState("");
@@ -96,58 +97,101 @@ export default function CartContent({ products }: { products: Product[] }) {
     );
   }
 
+  const fmt = (value: number) => `₹${value.toLocaleString("en-IN")}`;
+
   return (
-    <div className="cart-layout">
-      <div className="cart-lines">
-        <div className="booking-list-head">
-          <label className="booking-check">
-            <input type="checkbox" checked={allChosen} onChange={() => setSkipped(allChosen ? lines.map((line) => line.product.id) : [])} />
-            <span>Select all ({lines.length})</span>
-          </label>
-          <small>Tick the products you want to book</small>
+    <form className="mk-layout" onSubmit={placeOrder}>
+      <div className="mk-main">
+        <div className="mk-steps" aria-label="Booking steps">
+          <span className="is-on">1 · Bag</span><i /><span>2 · Details</span><i /><span>3 · WhatsApp</span>
         </div>
-        {lines.map(({ product, quantity }) => (
-          <article className={`cart-line${skipped.includes(product.id) ? " is-skipped" : ""}`} key={product.id}>
-            <label className="booking-check booking-check-line">
-              <input type="checkbox" checked={!skipped.includes(product.id)} onChange={() => toggle(product.id)} aria-label={`Book ${product.name}`} />
-            </label>
-            <Link href={`/products/${product.id}`} className="cart-line-photo" style={{ backgroundImage: `url("${product.image}")` }} aria-label={product.name} />
-            <div className="cart-line-copy">
-              <span className="eyebrow">{product.category}</span>
-              <Link href={`/products/${product.id}`} className="product-title">{product.name}</Link>
-              <span className="cart-unit-price">₹{product.price.toLocaleString("en-IN")} each</span>
-              <div className="quantity-control">
-                <button aria-label={`Decrease ${product.name} quantity`} disabled={quantity <= 1} onClick={() => dispatch(setQuantity({ productId: product.id, quantity: quantity - 1 }))}><Minus size={14} /></button>
-                <span>{quantity}</span>
-                <button aria-label={`Increase ${product.name} quantity`} onClick={() => dispatch(setQuantity({ productId: product.id, quantity: quantity + 1 }))}><Plus size={14} /></button>
-              </div>
-            </div>
-            <div className="cart-line-end">
-              <strong>₹{(product.price * quantity).toLocaleString("en-IN")}</strong>
-              <button className="remove-line" aria-label={`Remove ${product.name}`} onClick={() => dispatch(removeFromCart(product.id))}><Trash2 size={16} /></button>
-            </div>
-          </article>
-        ))}
-        <button className="text-button clear-cart" onClick={() => dispatch(clearCart())}>Clear bag</button>
+
+        <div className="mk-card mk-head">
+          <h1>My Bag <small>({lines.length} {lines.length === 1 ? "item" : "items"})</small></h1>
+          <label className="mk-check">
+            <input type="checkbox" checked={allChosen} onChange={() => setSkipped(allChosen ? lines.map((line) => line.product.id) : [])} />
+            <span>Select all</span>
+          </label>
+        </div>
+
+        <div className="mk-card mk-items">
+          {lines.map(({ product, quantity }) => {
+            const off = product.compareAtPrice && product.compareAtPrice > product.price ? Math.round((1 - product.price / product.compareAtPrice) * 100) : 0;
+            const isSkipped = skipped.includes(product.id);
+            return (
+              <article className={`mk-item${isSkipped ? " is-skipped" : ""}`} key={product.id}>
+                <label className="mk-check mk-item-check">
+                  <input type="checkbox" checked={!isSkipped} onChange={() => toggle(product.id)} aria-label={`Book ${product.name}`} />
+                </label>
+                <div className="mk-item-left">
+                  <Link href={`/products/${product.id}`} className="mk-photo" style={{ backgroundImage: `url("${product.image}")` }} aria-label={product.name} />
+                  <div className="mk-qty">
+                    <button type="button" aria-label={`Decrease ${product.name} quantity`} disabled={quantity <= 1} onClick={() => dispatch(setQuantity({ productId: product.id, quantity: quantity - 1 }))}><Minus size={14} /></button>
+                    <span>{quantity}</span>
+                    <button type="button" aria-label={`Increase ${product.name} quantity`} onClick={() => dispatch(setQuantity({ productId: product.id, quantity: quantity + 1 }))}><Plus size={14} /></button>
+                  </div>
+                </div>
+                <div className="mk-item-body">
+                  <Link href={`/products/${product.id}`} className="mk-name">{product.name}</Link>
+                  <span className="mk-meta">{product.category} · {product.material}</span>
+                  <div className="mk-price">
+                    {off > 0 && <s>{fmt(product.compareAtPrice! * quantity)}</s>}
+                    <strong>{fmt(product.price * quantity)}</strong>
+                    {off > 0 && <em>{off}% off</em>}
+                  </div>
+                  <span className="mk-delivery">✓ Free delivery · Confirmed on WhatsApp</span>
+                  <div className="mk-actions">
+                    <button type="button" onClick={() => toggle(product.id)}>{isSkipped ? "Add to booking" : "Skip for now"}</button>
+                    <button type="button" onClick={() => dispatch(removeFromCart(product.id))}><Trash2 size={14} /> Remove</button>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+          <div className="mk-items-foot">
+            <Link href="/shop">+ Add more items</Link>
+            <button type="button" onClick={() => dispatch(clearCart())}>Clear bag</button>
+          </div>
+        </div>
+
+        <div className="mk-card mk-address">
+          <h2><span>2</span> Delivery details</h2>
+          <div className="mk-fields">
+            <label>Full name<input name="name" required maxLength={100} autoComplete="name" placeholder="Your name" /></label>
+            <label>Mobile number<input name="phone" type="tel" required maxLength={30} autoComplete="tel" placeholder="10-digit mobile number" /></label>
+            <label className="mk-wide">Address / note<textarea name="note" rows={3} maxLength={500} placeholder="House no, street, area, city, pincode (optional)" /></label>
+          </div>
+        </div>
       </div>
-      <aside className="cart-summary">
-        <h2>Book your picks</h2>
-        <div className="summary-row"><span>Selected</span><strong>{chosen.length} {chosen.length === 1 ? "product" : "products"} · {pieces} {pieces === 1 ? "piece" : "pieces"}</strong></div>
-        <div className="summary-row summary-total"><span>Total</span><strong>₹{subtotal.toLocaleString("en-IN")}</strong></div>
-        <p>Your list goes straight to us on WhatsApp. We confirm shipping and payment with you there.</p>
-        <form className="order-form" onSubmit={placeOrder}>
-          <input name="name" required maxLength={100} autoComplete="name" placeholder="Your name" aria-label="Your name" />
-          <input name="phone" type="tel" required maxLength={30} autoComplete="tel" placeholder="Phone number" aria-label="Phone number" />
-          <textarea name="note" rows={2} maxLength={500} placeholder="Delivery address or note (optional)" aria-label="Delivery address or note" />
-          {error && <p className="form-status error" role="alert">{error}</p>}
-          <button className="button whatsapp-button summary-cta" type="submit" disabled={placing || !chosen.length}>
-            <WhatsAppIcon /> {placing ? "Opening WhatsApp..." : chosen.length ? `Book ${chosen.length} on WhatsApp` : "Tick a product to book"}
-          </button>
-        </form>
-        <Link href="/enquiry" className="summary-back">Or enquire about these items</Link>
-        <Link href="/shop" className="summary-back">Keep browsing</Link>
-        <small>We confirm payment and delivery with you on WhatsApp. No online payment is taken here.</small>
+
+      <aside className="mk-side">
+        <div className="mk-card mk-summary">
+          <h2>Price details</h2>
+          <div className="mk-row"><span>Price ({pieces} {pieces === 1 ? "item" : "items"})</span><span>{fmt(mrp)}</span></div>
+          <div className="mk-row"><span>Discount</span><span className="mk-green">− {fmt(mrp - subtotal)}</span></div>
+          <div className="mk-row"><span>Delivery charges</span><span className="mk-green">FREE</span></div>
+          <div className="mk-row mk-total"><span>Total amount</span><span>{fmt(subtotal)}</span></div>
+          {mrp > subtotal && <p className="mk-save">You will save {fmt(mrp - subtotal)} on this booking 🎉</p>}
+        </div>
+        <div className="mk-trust">
+          <span>🔒 No online payment here</span>
+          <span>💬 Confirmed on WhatsApp</span>
+          <span>🚚 Delivery across India</span>
+        </div>
+        <Link href="/enquiry" className="mk-link">Have a question? Enquire about these items</Link>
       </aside>
-    </div>
+
+      <div className="mk-bar">
+        <div className="mk-bar-total">
+          {mrp > subtotal && <s>{fmt(mrp)}</s>}
+          <strong>{fmt(subtotal)}</strong>
+          <small>{chosen.length} selected</small>
+        </div>
+        {error && <p className="form-status error" role="alert">{error}</p>}
+        <button className="mk-book" type="submit" disabled={placing || !chosen.length}>
+          <WhatsAppIcon /> {placing ? "Opening WhatsApp..." : chosen.length ? "Book on WhatsApp" : "Select an item"}
+        </button>
+      </div>
+    </form>
   );
 }
