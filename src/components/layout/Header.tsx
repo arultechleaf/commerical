@@ -3,10 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { BookHeart, CircleDot, Ear, Gem, Gift, Heart, House, Link2, Menu, Ribbon, Search, ShoppingBag, Sparkles, User, X } from "lucide-react";
-import { FormEvent, useCallback, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAppSelector } from "@/redux/hooks";
-import { closeMobileMenu, toggleMobileMenu } from "@/redux/slices/uiSlice";
+import { closeBag, closeMobileMenu, openBag, toggleMobileMenu } from "@/redux/slices/uiSlice";
 import { useAppDispatch } from "@/redux/hooks";
 import BagDrawer from "@/components/cart/BagDrawer";
 
@@ -87,9 +87,21 @@ export default function Header() {
   );
   const wishlistCount = useAppSelector((state) => state.wishlist.length);
   const menuOpen = useAppSelector((state) => state.ui.mobileMenuOpen);
+  const bagOpen = useAppSelector((state) => state.ui.bagOpen);
+  const hideBag = useCallback(() => dispatch(closeBag()), [dispatch]);
+  // Every link to the bag page opens the side bag instead.
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      const link = (event.target as HTMLElement).closest?.('a[href="/cart"]');
+      if (!link || event.ctrlKey || event.metaKey) return;
+      event.preventDefault();
+      dispatch(openBag());
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [dispatch]);
   const [query, setQuery] = useState("");
-  const [bagOpen, setBagOpen] = useState(false);
-  const closeBag = useCallback(() => setBagOpen(false), []);
+
 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -135,12 +147,12 @@ export default function Header() {
               <span className="action-label">Wishlist</span>
               {wishlistCount > 0 && <span className="count-badge">{wishlistCount}</span>}
             </Link>
-            <button type="button" onClick={() => setBagOpen(true)} className="header-action header-action-button" aria-label={`Shopping bag, ${cartCount} items`}>
+            <button type="button" onClick={() => dispatch(openBag())} className="header-action header-action-button" aria-label={`Shopping bag, ${cartCount} items`}>
               <span className="action-icon"><ShoppingBag size={20} /></span>
               <span className="action-label">Bag</span>
               {cartCount > 0 && <span className="count-badge">{cartCount}</span>}
             </button>
-            {bagOpen && <BagDrawer onClose={closeBag} />}
+            {bagOpen && <BagDrawer onClose={hideBag} />}
             <Link href="/admin/login" className="header-action" aria-label="Admin login">
               <span className="action-icon"><User size={20} /></span>
               <span className="action-label">Login</span>

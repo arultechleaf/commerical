@@ -7,6 +7,7 @@ import type { Product } from "@/types/product";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import ProductImage from "./ProductImage";
 import { addToCart } from "@/redux/slices/cartSlice";
+import { openBag } from "@/redux/slices/uiSlice";
 import { isNewArrival } from "@/lib/isNew";
 import { categories } from "@/data/categories";
 import { toggleWishlist } from "@/redux/slices/wishlistSlice";
@@ -64,7 +65,7 @@ export default function ProductCard({ product, showTrending = false }: { product
           <button
             className="add-to-cart-button"
             aria-label={`Add ${product.name} to cart`}
-            onClick={() => dispatch(addToCart(product.id))}
+            onClick={() => { dispatch(addToCart(product.id)); dispatch(openBag()); }}
           >
             <ShoppingCart size={24} strokeWidth={2.2} />
           </button>
@@ -84,7 +85,7 @@ export default function ProductCard({ product, showTrending = false }: { product
           {product.compareAtPrice && <del>₹{product.compareAtPrice.toLocaleString("en-IN")}</del>}
           <strong>₹{product.price.toLocaleString("en-IN")}</strong>
         </div>
-        <button className="card-add-button" onClick={() => dispatch(addToCart(product.id))}>
+        <button className="card-add-button" onClick={() => { dispatch(addToCart(product.id)); dispatch(openBag()); }}>
           Add to bag
         </button>
       </div>

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { addToCart } from "@/redux/slices/cartSlice";
+import { openBag } from "@/redux/slices/uiSlice";
 import { toggleWishlist } from "@/redux/slices/wishlistSlice";
 
 type Notice = { text: string; href: string; action: string; key: number };
@@ -33,6 +34,7 @@ export default function SlideActions({ productId, name, hidden }: { productId: s
 
   function addCart() {
     dispatch(addToCart(productId));
+    dispatch(openBag());
     setPop("cart");
     setNotice({ text: `${name} added to your bag`, href: "/cart", action: "View bag", key: Date.now() });
   }

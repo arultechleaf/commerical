@@ -7,6 +7,7 @@ import type { Product } from "@/types/product";
 import ProductImage from "@/components/products/ProductImage";
 import { useAppDispatch } from "@/redux/hooks";
 import { addToCart } from "@/redux/slices/cartSlice";
+import { openBag } from "@/redux/slices/uiSlice";
 
 // Big "New this week" card: photo on the left, deep plum panel with price and buttons on the right.
 export default function NewArrivalSpotlight({ product }: { product: Product }) {
@@ -40,7 +41,7 @@ export default function NewArrivalSpotlight({ product }: { product: Product }) {
           <button
             type="button"
             className="spotlight-cart"
-            onClick={() => { dispatch(addToCart(product.id)); setAdded(true); }}
+            onClick={() => { dispatch(addToCart(product.id)); dispatch(openBag()); setAdded(true); }}
             aria-live="polite"
           >
             {added ? <><Check size={16} /> Added</> : <><ShoppingCart size={16} /> Add to cart</>}
