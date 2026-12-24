@@ -1,16 +1,20 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import WhatsAppIcon from "@/components/icons/WhatsAppIcon";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { storeInfo } from "@/data/storeInfo";
+import OrderConfirmed from "./OrderConfirmed";
+import { closeBag } from "@/redux/slices/uiSlice";
 import type { Product } from "@/types/product";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { clearCart, removeFromCart, setQuantity } from "@/redux/slices/cartSlice";
 
 export default function CartContent({ products }: { products: Product[] }) {
   const dispatch = useAppDispatch();
+  const router = useRouter();
   const cart = useAppSelector((state) => state.cart);
   const lines = cart.flatMap((line) => {
     const product = products.find((item) => item.id === line.productId);
@@ -26,7 +30,7 @@ export default function CartContent({ products }: { products: Product[] }) {
   const toggle = (id: string) => setSkipped((list) => (list.includes(id) ? list.filter((item) => item !== id) : [...list, id]));
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState("");
-  const [placed, setPlaced] = useState<{ id: string; whatsapp: string; total: number } | null>(null);
+  const [placed, setPlaced] = useState<{ id: string; whatsapp: string; total: number; products: number; pieces: number } | null>(null);
 
   async function placeOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -62,7 +66,7 @@ export default function CartContent({ products }: { products: Product[] }) {
       const whatsapp = `https://wa.me/${storeInfo.whatsapp}?text=${encodeURIComponent(text)}`;
       if (whatsappTab) whatsappTab.location.assign(whatsapp);
       else window.location.assign(whatsapp);
-      setPlaced({ id: saved.id, total: saved.total, whatsapp });
+      setPlaced({ id: saved.id, total: saved.total, whatsapp, products: chosen.length, pieces });
       for (const line of chosen) dispatch(removeFromCart(line.product.id));
       setSkipped([]);
     } catch (err) {
@@ -75,14 +79,7 @@ export default function CartContent({ products }: { products: Product[] }) {
 
   if (placed) {
     return (
-      <div className="empty-state">
-        <span className="empty-state-icon">♡</span>
-        <h2>Booking sent!</h2>
-        <p className="request-id">Your booking number: <strong>{placed.id}</strong></p>
-        <p>Total ₹{placed.total.toLocaleString("en-IN")}. WhatsApp has opened with your list. Just press send, and we’ll confirm payment and delivery with you there.</p>
-        <a className="button whatsapp-button" href={placed.whatsapp} target="_blank" rel="noopener noreferrer"><WhatsAppIcon /> Open WhatsApp again</a>
-        <Link href="/shop" className="summary-back">Keep browsing</Link>
-      </div>
+      <div className="oc-wrap"><OrderConfirmed {...placed} onContinue={() => { setPlaced(null); dispatch(closeBag()); router.push("/shop"); }} /></div>
     );
   }
 

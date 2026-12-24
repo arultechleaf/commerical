@@ -8,6 +8,7 @@ import { storeInfo } from "@/data/storeInfo";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { removeFromCart } from "@/redux/slices/cartSlice";
 import type { Product } from "@/types/product";
+import OrderConfirmed from "@/components/cart/OrderConfirmed";
 
 const fmt = (value: number) => `₹${value.toLocaleString("en-IN")}`;
 const mrpOf = (item: Product) => Math.max(item.compareAtPrice ?? 0, item.price);
@@ -21,7 +22,7 @@ export default function BookNow({ product }: { product: Product }) {
   const [catalog, setCatalog] = useState<Product[]>([product]);
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState("");
-  const [placed, setPlaced] = useState<{ id: string; total: number; whatsapp: string } | null>(null);
+  const [placed, setPlaced] = useState<{ id: string; total: number; whatsapp: string; products: number; pieces: number } | null>(null);
 
   const find = (id: string) => catalog.find((item) => item.id === id);
   const chosen = lines.flatMap((line) => { const item = find(line.id); return item ? [{ item, quantity: line.quantity }] : []; });
@@ -91,7 +92,7 @@ export default function BookNow({ product }: { product: Product }) {
       const whatsapp = `https://wa.me/${storeInfo.whatsapp}?text=${encodeURIComponent(text)}`;
       if (whatsappTab) whatsappTab.location.assign(whatsapp);
       else window.location.assign(whatsapp);
-      setPlaced({ id: saved.id, total: saved.total, whatsapp });
+      setPlaced({ id: saved.id, total: saved.total, whatsapp, products: chosen.length, pieces });
       for (const line of chosen) dispatch(removeFromCart(line.item.id));
     } catch (err) {
       whatsappTab?.close();
@@ -115,13 +116,7 @@ export default function BookNow({ product }: { product: Product }) {
             </div>
 
             {placed ? (
-              <div className="bk-done">
-                <span className="bk-done-icon">✓</span>
-                <p>Booking number <strong>{placed.id}</strong></p>
-                <p>Total {fmt(placed.total)}. WhatsApp has opened with your booking. Just press <b>send</b>, and we’ll confirm payment and delivery with you there.</p>
-                <a className="bk-submit" href={placed.whatsapp} target="_blank" rel="noopener noreferrer"><WhatsAppIcon /> Open WhatsApp again</a>
-                <button type="button" className="bk-link" onClick={close}>Continue shopping</button>
-              </div>
+              <OrderConfirmed {...placed} onContinue={close} />
             ) : (
               <form className="bk-form" onSubmit={book}>
                 <div className="bk-lines">
