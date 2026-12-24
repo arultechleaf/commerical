@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import WhatsAppIcon from "@/components/icons/WhatsAppIcon";
 import { Minus, Plus, Trash2 } from "lucide-react";
-import { storeInfo } from "@/data/storeInfo";
+import UpiPayment from "./UpiPayment";
+import { bookingWhatsApp, openWhatsApp, type PendingBooking } from "@/lib/bookingMessage";
 import OrderConfirmed from "./OrderConfirmed";
 import { closeBag } from "@/redux/slices/uiSlice";
 import type { Product } from "@/types/product";
@@ -32,6 +33,9 @@ export default function CartContent({ products }: { products: Product[] }) {
   const [error, setError] = useState("");
   const [placed, setPlaced] = useState<{ id: string; whatsapp: string; total: number; products: number; pieces: number } | null>(null);
 
+  const [pending, setPending] = useState<PendingBooking | null>(null);
+
+  // Steps 1-2: save the booking, then show the UPI payment step.
   async function placeOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -39,8 +43,6 @@ export default function CartContent({ products }: { products: Product[] }) {
     const phone = String(data.get("phone") ?? "");
     const note = String(data.get("note") ?? "").trim();
     if (!chosen.length) { setError("Please tick at least one product to book."); return; }
-    // Open the WhatsApp tab right away (browsers block tabs opened after waiting for the server).
-    const whatsappTab = window.open("", "_blank");
     setPlacing(true);
     setError("");
     try {
@@ -51,36 +53,34 @@ export default function CartContent({ products }: { products: Product[] }) {
       });
       const saved = await response.json();
       if (!response.ok) throw new Error(saved.error || "Could not place your order.");
-      const text = [
-        `Hi ${storeInfo.name}! I'd like to book these 🛍️`,
-        `Booking no: ${saved.id}`,
-        "",
-        ...saved.items.map((item: { id: string; name: string; price: number; quantity: number }, index: number) => `${index + 1}. ${item.name} (${item.id.toUpperCase()}) × ${item.quantity} = ₹${(item.price * item.quantity).toLocaleString("en-IN")}`),
-        "",
-        `Total: ₹${saved.total.toLocaleString("en-IN")}`,
-        "",
-        `Name: ${name}`,
-        `Phone: ${phone}`,
-        ...(note ? [`Address / note: ${note}`] : []),
-      ].join("\n");
-      const whatsapp = `https://wa.me/${storeInfo.whatsapp}?text=${encodeURIComponent(text)}`;
-      if (whatsappTab) whatsappTab.location.assign(whatsapp);
-      else window.location.assign(whatsapp);
-      setPlaced({ id: saved.id, total: saved.total, whatsapp, products: chosen.length, pieces });
-      for (const line of chosen) dispatch(removeFromCart(line.product.id));
-      setSkipped([]);
+      setPending({ id: saved.id, total: saved.total, items: saved.items, name, phone, note });
     } catch (err) {
-      whatsappTab?.close();
       setError(err instanceof Error ? err.message : "Could not place your order.");
     } finally {
       setPlacing(false);
     }
   }
 
+  // Step 3: the customer says they paid; send the booking on WhatsApp and celebrate.
+  function paid(reference: string) {
+    if (!pending) return;
+    const whatsapp = bookingWhatsApp(pending, reference);
+    openWhatsApp(whatsapp);
+    const bookedPieces = pending.items.reduce((sum, item) => sum + item.quantity, 0);
+    setPlaced({ id: pending.id, total: pending.total, whatsapp, products: pending.items.length, pieces: bookedPieces });
+    for (const item of pending.items) dispatch(removeFromCart(item.id));
+    setSkipped([]);
+    setPending(null);
+  }
+
   if (placed) {
     return (
       <div className="oc-wrap"><OrderConfirmed {...placed} onContinue={() => { setPlaced(null); dispatch(closeBag()); router.push("/shop"); }} /></div>
     );
+  }
+
+  if (pending) {
+    return <div className="oc-wrap"><UpiPayment id={pending.id} total={pending.total} onPaid={paid} onBack={() => setPending(null)} /></div>;
   }
 
   if (!lines.length) {
@@ -186,7 +186,7 @@ export default function CartContent({ products }: { products: Product[] }) {
         </div>
         {error && <p className="form-status error" role="alert">{error}</p>}
         <button className="mk-book" type="submit" disabled={placing || !chosen.length}>
-          <WhatsAppIcon /> {placing ? "Opening WhatsApp..." : chosen.length ? "Book on WhatsApp" : "Select an item"}
+          <WhatsAppIcon /> {placing ? "Saving..." : chosen.length ? "Continue to pay" : "Select an item"}
         </button>
       </div>
     </form>

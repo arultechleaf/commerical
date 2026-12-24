@@ -4,7 +4,8 @@ import { FormEvent, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Minus, Plus, X } from "lucide-react";
 import WhatsAppIcon from "@/components/icons/WhatsAppIcon";
-import { storeInfo } from "@/data/storeInfo";
+import UpiPayment from "@/components/cart/UpiPayment";
+import { bookingWhatsApp, openWhatsApp, type PendingBooking } from "@/lib/bookingMessage";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { removeFromCart } from "@/redux/slices/cartSlice";
 import type { Product } from "@/types/product";
@@ -21,6 +22,7 @@ export default function BookNow({ product }: { product: Product }) {
   const [lines, setLines] = useState<Line[]>([{ id: product.id, quantity: 1 }]);
   const [catalog, setCatalog] = useState<Product[]>([product]);
   const [placing, setPlacing] = useState(false);
+  const [pending, setPending] = useState<PendingBooking | null>(null);
   const [error, setError] = useState("");
   const [placed, setPlaced] = useState<{ id: string; total: number; whatsapp: string; products: number; pieces: number } | null>(null);
 
@@ -51,6 +53,7 @@ export default function BookNow({ product }: { product: Product }) {
     setOpen(false);
     if (placed) setLines([{ id: product.id, quantity: 1 }]);
     setPlaced(null);
+    setPending(null);
     setError("");
   }
 
@@ -65,8 +68,6 @@ export default function BookNow({ product }: { product: Product }) {
     const name = String(data.get("name") ?? "");
     const phone = String(data.get("phone") ?? "");
     const note = String(data.get("note") ?? "").trim();
-    // Open the tab now: browsers block tabs opened after waiting for the server.
-    const whatsappTab = window.open("", "_blank");
     setPlacing(true);
     setError("");
     try {
@@ -77,29 +78,23 @@ export default function BookNow({ product }: { product: Product }) {
       });
       const saved = await response.json();
       if (!response.ok) throw new Error(saved.error || "Could not place your booking.");
-      const text = [
-        `Hi ${storeInfo.name}! I'd like to book ${chosen.length > 1 ? "these" : "this"} 🛍️`,
-        `Booking no: ${saved.id}`,
-        "",
-        ...saved.items.map((item: { id: string; name: string; price: number; quantity: number }, index: number) => `${index + 1}. ${item.name} (${item.id.toUpperCase()}) × ${item.quantity} = ${fmt(item.price * item.quantity)}`),
-        "",
-        `Total: ${fmt(saved.total)}`,
-        "",
-        `Name: ${name}`,
-        `Phone: ${phone}`,
-        ...(note ? [`Address / note: ${note}`] : []),
-      ].join("\n");
-      const whatsapp = `https://wa.me/${storeInfo.whatsapp}?text=${encodeURIComponent(text)}`;
-      if (whatsappTab) whatsappTab.location.assign(whatsapp);
-      else window.location.assign(whatsapp);
-      setPlaced({ id: saved.id, total: saved.total, whatsapp, products: chosen.length, pieces });
-      for (const line of chosen) dispatch(removeFromCart(line.item.id));
+      setPending({ id: saved.id, total: saved.total, items: saved.items, name, phone, note });
     } catch (err) {
-      whatsappTab?.close();
       setError(err instanceof Error ? err.message : "Could not place your booking.");
     } finally {
       setPlacing(false);
     }
+  }
+
+  // The customer says they paid: send the booking on WhatsApp and celebrate.
+  function paid(reference: string) {
+    if (!pending) return;
+    const whatsapp = bookingWhatsApp(pending, reference);
+    openWhatsApp(whatsapp);
+    const bookedPieces = pending.items.reduce((sum, item) => sum + item.quantity, 0);
+    setPlaced({ id: pending.id, total: pending.total, whatsapp, products: pending.items.length, pieces: bookedPieces });
+    for (const item of pending.items) dispatch(removeFromCart(item.id));
+    setPending(null);
   }
 
   return (
@@ -111,12 +106,14 @@ export default function BookNow({ product }: { product: Product }) {
         <div className="bk-overlay" onClick={close}>
           <div className="bk-panel" role="dialog" aria-modal="true" aria-label="Book items" onClick={(event) => event.stopPropagation()}>
             <div className="bk-top">
-              <h2>{placed ? "Booking sent!" : <>Book items <small>({pieces})</small></>}</h2>
+              <h2>{placed ? "Booking confirmed" : pending ? "Payment" : <>Book items <small>({pieces})</small></>}</h2>
               <button type="button" className="bk-close" onClick={close} aria-label="Close"><X size={20} /></button>
             </div>
 
             {placed ? (
               <OrderConfirmed {...placed} onContinue={close} />
+            ) : pending ? (
+              <UpiPayment id={pending.id} total={pending.total} onPaid={paid} onBack={() => setPending(null)} />
             ) : (
               <form className="bk-form" onSubmit={book}>
                 <div className="bk-lines">
@@ -174,7 +171,7 @@ export default function BookNow({ product }: { product: Product }) {
 
                 {error && <p className="form-status error" role="alert">{error}</p>}
                 <button className="bk-submit" type="submit" disabled={placing || !chosen.length}>
-                  <WhatsAppIcon /> {placing ? "Opening WhatsApp..." : `Book ${pieces} on WhatsApp · ${fmt(total)}`}
+                  <WhatsAppIcon /> {placing ? "Saving..." : `Continue to pay · ${fmt(total)}`}
                 </button>
                 <small className="bk-note">🔒 No online payment here. We confirm payment and delivery with you on WhatsApp.</small>
               </form>
