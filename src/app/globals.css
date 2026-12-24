@@ -1754,3 +1754,29 @@ img, svg, video { max-width: 100%; }
 .bag-drawer .mk-book { min-width: 0; flex: 1; padding: 14px 16px; }
 .bag-drawer .empty-state { margin: 14px; background: #fff; border-radius: 8px; padding: 32px 20px; }
 @media (max-width: 600px) { .bag-drawer { max-height: 94vh; } }
+
+/* Bag drawer: alignment polish */
+.mk-qty button { padding: 0; min-height: 0; height: 30px; width: 30px; border-radius: 0; box-shadow: none; }
+.mk-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.35; }
+.mk-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mk-item-body, .mk-main, .mk-side, .mk-card { min-width: 0; }
+.bk-panel { overflow-x: hidden; }
+.bag-drawer .mk-layout { min-width: 0; width: 100%; box-sizing: border-box; }
+.bag-drawer .mk-item { align-items: start; }
+.bag-drawer .mk-item-left { gap: 10px; }
+.bag-drawer .mk-name { font-size: 15px; }
+.bag-drawer .mk-price strong { font-size: 17px; }
+.bag-drawer .mk-delivery { font-size: 12px; }
+.bag-drawer .mk-actions { margin-top: 4px; }
+.bag-drawer .mk-bar { box-sizing: border-box; width: auto; }
+.bag-drawer .mk-bar-total strong { font-size: 20px; line-height: 1.1; }
+@media (max-width: 600px) {
+  .bag-drawer { width: 100%; }
+  .bag-drawer .mk-item { grid-template-columns: auto 72px minmax(0, 1fr); gap: 10px; padding: 14px 12px; }
+  .bag-drawer .mk-photo { width: 72px; height: 72px; }
+  .bag-drawer .mk-actions { gap: 16px; }
+}
+@media (max-width: 600px) {
+  .bag-drawer .mk-qty button { width: 24px; height: 26px; }
+  .bag-drawer .mk-qty span { min-width: 24px; line-height: 26px; font-size: 13px; }
+}
